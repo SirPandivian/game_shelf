@@ -210,12 +210,17 @@
         padding: 14px;
         margin: 4px 0 14px;
       }
+      .panel .tagbox {
+        min-height: 44px;
+        background: var(--bg);
+      }
       .filters {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 10px;
       }
-      label.f {
+      label.f,
+      div.f {
         display: flex;
         flex-direction: column;
         gap: 4px;
@@ -644,6 +649,17 @@
       .sheet select {
         margin-top: 3px;
       }
+      .sheet input[type="date"] {
+        font: inherit;
+        font-size: 16px;
+        color: var(--ink);
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 12px;
+        width: 100%;
+        min-height: 44px;
+      }
       .sheet input[type="text"] {
         font: inherit;
         font-size: 16px;
@@ -653,6 +669,93 @@
         border-radius: 10px;
         padding: 10px 12px;
         width: 100%;
+      }
+      .tagbox {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 6px 8px;
+        margin-top: 3px;
+      }
+      .tagbox:focus-within {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .filters input,
+      .filters select {
+        height: 44px;
+        padding: 0 12px;
+        min-width: 0;
+      }
+      .filters input[type="number"] {
+        -moz-appearance: textfield;
+        appearance: textfield;
+      }
+      .filters input[type="number"]::-webkit-inner-spin-button,
+      .filters input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+      .filters .span2 {
+        grid-column: span 2;
+      }
+      .filters .span3 {
+        grid-column: 1/-1;
+      }
+      .fpair {
+        display: flex;
+        gap: 8px;
+      }
+      .fpair input {
+        flex: 1.2;
+      }
+      .fpair select {
+        flex: 1;
+      }
+      @media (max-width: 519px) {
+        .filters .setupf {
+          grid-column: 1/-1;
+        }
+      }
+      .panel .tagbox input[type="text"],
+      .sheet .tagbox input[type="text"] {
+        flex: 1;
+        min-width: 120px;
+        width: auto;
+        border: 0;
+        background: transparent;
+        padding: 8px 4px;
+        margin: 0;
+        outline: none;
+      }
+      .panel .tagbox input[type="text"] {
+        font: inherit;
+        font-size: 16px;
+        color: var(--ink);
+      }
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-radius: 999px;
+        padding: 3px 3px 3px 12px;
+        font:
+          700 0.85rem "DM Sans",
+          sans-serif;
+      }
+      .tag button {
+        background: none;
+        border: 0;
+        color: inherit;
+        font-size: 1.2rem;
+        line-height: 1;
+        padding: 2px 8px;
+        cursor: pointer;
       }
       .sheet input:disabled {
         opacity: 0.6;
@@ -669,6 +772,7 @@
         display: flex;
         gap: 8px;
         margin-top: 14px;
+        flex-wrap: wrap;
       }
     </style>
   </head>
@@ -761,7 +865,7 @@
               <option value="hard">Hard</option>
             </select></label
           >
-          <label class="f"
+          <label class="f setupf"
             >Setup time<select id="f-setup">
               <option value="any">Any setup</option>
               <option value="5">Up to 5 min</option>
@@ -769,7 +873,44 @@
               <option value="20">Up to 20 min</option>
             </select></label
           >
-          <div class="styles" id="styles"></div>
+          <label class="f span2"
+            >Not played in the last<span class="fpair"
+              ><input
+                type="number"
+                id="f-unp"
+                min="1"
+                placeholder="Any"
+                inputmode="numeric"
+                aria-label="Amount of time"
+              /><select id="f-unpu" aria-label="Unit">
+                <option value="days">days</option>
+                <option value="weeks">weeks</option>
+                <option value="months">months</option>
+                <option value="years">years</option>
+              </select></span
+            ></label
+          >
+          <div class="f span3">
+            <label for="f-style-in" style="font: inherit"
+              >Style
+              <span style="font-weight: 400"
+                >(type a style, press Enter to add)</span
+              ></label
+            >
+            <div class="tagbox">
+              <span id="styles" style="display: contents"></span
+              ><input
+                type="text"
+                id="f-style-in"
+                list="f-style-list"
+                placeholder="Any style"
+                autocomplete="off"
+                autocapitalize="none"
+                enterkeyhint="done"
+              />
+            </div>
+            <datalist id="f-style-list"></datalist>
+          </div>
         </div>
         <div class="row2">
           <span style="display: flex; gap: 18px; flex-wrap: wrap"
@@ -871,19 +1012,47 @@
               inputmode="numeric"
           /></label>
         </div>
-        <label
-          >Setup time in minutes<input
-            type="number"
-            id="e-setup"
-            min="0"
-            inputmode="numeric"
-        /></label>
-        <label>Style</label>
-        <div class="styles" id="e-styles"></div>
+        <div class="two">
+          <label
+            >Setup time in minutes<input
+              type="number"
+              id="e-setup"
+              min="0"
+              inputmode="numeric" /></label
+          ><label>Last played<input type="date" id="e-played" /></label>
+        </div>
+        <label for="e-style-in"
+          >Style
+          <span style="font-weight: 400"
+            >(type a style, press Enter to add)</span
+          ></label
+        >
+        <div class="tagbox">
+          <span id="e-styles" style="display: contents"></span
+          ><input
+            type="text"
+            id="e-style-in"
+            list="e-style-list"
+            placeholder="Add a style"
+            autocomplete="off"
+            autocapitalize="none"
+            enterkeyhint="done"
+          />
+        </div>
+        <datalist id="e-style-list"></datalist>
         <div class="msg" id="e-msg" role="status"></div>
         <div class="btns">
           <button class="btn" type="submit">Save game</button
-          ><button class="btn alt" type="button" id="sheetc">Cancel</button>
+          ><button class="btn alt" type="button" id="sheetc">Cancel</button
+          ><button
+            class="btn alt"
+            type="button"
+            id="e-del"
+            hidden
+            style="margin-left: auto; color: #c0392b; border-color: #c0392b"
+          >
+            Delete game
+          </button>
         </div>
       </form>
     </div>
@@ -1150,6 +1319,8 @@
             age: "",
             setup: "any",
             fav: false,
+            unp: "",
+            unpu: "months",
           };
         }
         var games = [],
@@ -1163,6 +1334,16 @@
           return String(s).replace(/[&<>"]/g, function (c) {
             return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
           });
+        }
+        function today() {
+          var d = new Date();
+          return (
+            d.getFullYear() +
+            "-" +
+            String(d.getMonth() + 1).padStart(2, "0") +
+            "-" +
+            String(d.getDate()).padStart(2, "0")
+          );
         }
         function key(n) {
           return n.toLowerCase().trim();
@@ -1268,10 +1449,33 @@
             return key(x.name) === k;
           })[0];
         }
+        var ALIAS = {
+          Name: /^(name|game|title)/,
+          Players: /player/,
+          Type: /^(type|format|kind|category)/,
+          Time: /^(play ?)?(time|minutes|duration|length)/,
+          Style: /style|genre|vibe|tag|feel/,
+          Mode: /^(mode|coop|co-op)/,
+          Difficulty: /^(difficulty|complexity|weight)/,
+          Age: /^(min\w* )?ages?/,
+          Setup: /^setup/,
+          "Last Played": /^(last ?played|played|date)/,
+        };
+        function rawKey(raw, c) {
+          var ks = Object.keys(raw || {});
+          if (ALIAS[c])
+            for (var i = 0; i < ks.length; i++)
+              if (ALIAS[c].test(ks[i].toLowerCase().trim())) return ks[i];
+          return c;
+        }
         function applyRow(g, row) {
-          var m = Object.assign({}, g.raw || {}, row),
-            p = fromRow(m);
+          var m = Object.assign({}, g.raw || {});
+          Object.keys(row).forEach(function (c) {
+            m[rawKey(g.raw, c)] = row[c];
+          });
+          var p = fromRow(m);
           [
+            "name",
             "players",
             "format",
             "time",
@@ -1280,6 +1484,7 @@
             "age",
             "setup",
             "styles",
+            "played",
           ].forEach(function (f) {
             g[f] = p[f];
           });
@@ -1290,7 +1495,7 @@
           g.rating = null;
           g.fav = false;
           g.chk = false;
-          g.played = null;
+          g.played = g.played || null;
           g.raw = Object.assign({}, row);
           return g;
         }
@@ -1299,6 +1504,14 @@
             var g = find(k),
               o = pending[k],
               fresh = false;
+            if (o.del) {
+              var dg = g || (o.from && find(o.from));
+              if (dg) games.splice(games.indexOf(dg), 1);
+              else delete pending[k];
+              return;
+            }
+            if (g) delete o.from;
+            else if (o.from) g = find(o.from);
             if (!g) {
               if (o.isNew && o.row) {
                 g = newGame(o.row);
@@ -1311,8 +1524,9 @@
             } else delete o.isNew;
             if (o.row && !fresh) {
               Object.keys(o.row).forEach(function (c) {
+                var rk = rawKey(g.raw, c);
                 if (
-                  String(g.raw && g.raw[c] != null ? g.raw[c] : "") ===
+                  String(g.raw && g.raw[rk] != null ? g.raw[rk] : "") ===
                   String(o.row[c])
                 )
                   delete o.row[c];
@@ -1320,14 +1534,14 @@
               if (Object.keys(o.row).length) applyRow(g, o.row);
               else delete o.row;
             }
-            ["chk", "rating", "fav"].forEach(function (f) {
+            ["chk", "rating", "fav", "played"].forEach(function (f) {
               if (f in o && o[f] === g[f]) delete o[f];
             });
             if (!Object.keys(o).length) {
               delete pending[k];
               return;
             }
-            ["chk", "rating", "fav"].forEach(function (f) {
+            ["chk", "rating", "fav", "played"].forEach(function (f) {
               if (f in o) g[f] = o[f];
             });
           });
@@ -1385,6 +1599,7 @@
             ["Setup", /^setup/],
             ["Rating", /^(rating|stars?|score)/],
             ["Favorite", /^fav/],
+            ["Last Played", /^(last ?played|played|date)/],
             ["Checked", /^(checked|done)/],
           ];
           var C = {};
@@ -1398,7 +1613,14 @@
           });
           Object.keys(pending).forEach(function (k) {
             var o = pending[k],
-              r = by[k];
+              r = by[k] || (o.from && by[o.from]);
+            if (o.del) {
+              if (r)
+                s.rows = s.rows.filter(function (x) {
+                  return x !== r;
+                });
+              return;
+            }
             if (!r) {
               if (!(o.isNew && o.row)) return;
               r = {};
@@ -1415,6 +1637,7 @@
             if ("chk" in o) r[C.Checked] = o.chk ? "yes" : "";
             if ("rating" in o) r[C.Rating] = o.rating == null ? "" : o.rating;
             if ("fav" in o) r[C.Favorite] = o.fav ? "yes" : "";
+            if ("played" in o) r[C["Last Played"]] = o.played || "";
           });
           return toCSV(H, s.rows);
         }
@@ -1615,8 +1838,23 @@
           if (+F.age && g.age && g.age > +F.age) return false;
           if (F.setup !== "any" && g.setup && g.setup > +F.setup) return false;
           if (F.fav && !g.fav) return false;
+          if (+F.unp > 0 && g.played && g.played > cutoff()) return false;
           if (F.hide && checked[key(g.name)]) return false;
           return true;
+        }
+        function cutoff() {
+          var d = new Date(),
+            n = Math.floor(+F.unp);
+          if (F.unpu === "years") d.setFullYear(d.getFullYear() - n);
+          else if (F.unpu === "months") d.setMonth(d.getMonth() - n);
+          else d.setDate(d.getDate() - n * (F.unpu === "weeks" ? 7 : 1));
+          return (
+            d.getFullYear() +
+            "-" +
+            String(d.getMonth() + 1).padStart(2, "0") +
+            "-" +
+            String(d.getDate()).padStart(2, "0")
+          );
         }
         function filtered() {
           return games.filter(match);
@@ -1625,6 +1863,7 @@
           var n = 0;
           if (F.players) n++;
           if (F.age) n++;
+          if (+F.unp > 0) n++;
           if (F.fav) n++;
           if (F.hide) n++;
           ["format", "mode", "diff"].forEach(function (k) {
@@ -1714,27 +1953,46 @@
 
         /* render */
         function renderStyles() {
+          var on = Object.keys(F.styles).filter(function (x) {
+            return F.styles[x];
+          });
+          $("styles").innerHTML = on
+            .map(function (x) {
+              return (
+                '<span class="tag">' +
+                esc(x) +
+                '<button type="button" data-frm="' +
+                esc(x) +
+                '" aria-label="Remove ' +
+                esc(x) +
+                ' filter">&times;</button></span>'
+              );
+            })
+            .join("");
           var all = BASE.slice();
           games.forEach(function (g) {
             g.styles.forEach(function (s) {
               if (all.indexOf(s) < 0) all.push(s);
             });
           });
-          $("styles").innerHTML =
-            "<span>Style</span>" +
-            all
-              .map(function (s) {
-                return (
-                  '<button class="chip" data-s="' +
-                  esc(s) +
-                  '" aria-pressed="' +
-                  !!F.styles[s] +
-                  '">' +
-                  esc(s) +
-                  "</button>"
-                );
-              })
-              .join("");
+          $("f-style-list").innerHTML = all
+            .filter(function (x) {
+              return !F.styles[x];
+            })
+            .map(function (x) {
+              return '<option value="' + esc(x) + '">';
+            })
+            .join("");
+        }
+        function addFStyles(txt) {
+          String(txt)
+            .split(/[,;|]/)
+            .forEach(function (t) {
+              t = normStyle(t);
+              if (t) F.styles[t] = true;
+            });
+          $("f-style-in").value = "";
+          render();
         }
         function render() {
           var done = games.filter(function (g) {
@@ -1778,7 +2036,8 @@
                     stars(g) +
                     '</div><div class="meta">' +
                     pills(g) +
-                    "</div></div>" +
+                    "</div>" +
+                    "</div>" +
                     star(g) +
                     "</li>"
                   );
@@ -1815,7 +2074,11 @@
             "</div>" +
             (rolling
               ? ""
-              : '<button class="btn" data-act="check" style="margin-top:8px">Check it off</button>');
+              : '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px"><button class="btn" data-act="check">Check it off</button>' +
+                (g.played === today()
+                  ? '<button class="btn" disabled style="opacity:.7">Played today \u2713</button>'
+                  : '<button class="btn" data-act="played">Mark played today</button>') +
+                "</div>");
         }
         function roll() {
           var pool = filtered();
@@ -1876,6 +2139,8 @@
           ["f-mode", "mode"],
           ["f-diff", "diff"],
           ["f-setup", "setup"],
+          ["f-unp", "unp"],
+          ["f-unpu", "unpu"],
         ].forEach(function (p) {
           $(p[0]).addEventListener("input", function (e) {
             F[p[1]] = e.target.value;
@@ -1891,12 +2156,33 @@
           render();
         };
         $("styles").onclick = function (e) {
-          var s = e.target.getAttribute && e.target.getAttribute("data-s");
-          if (s) {
-            F.styles[s] = !F.styles[s];
+          var x = e.target.getAttribute && e.target.getAttribute("data-frm");
+          if (x) {
+            delete F.styles[x];
             render();
+            $("f-style-in").focus();
           }
         };
+        $("f-style-in").addEventListener("keydown", function (e) {
+          var v = e.target.value;
+          if (e.key === "Enter" || e.key === ",") {
+            e.preventDefault();
+            if (v.trim()) addFStyles(v);
+          } else if (e.key === "Backspace" && !v) {
+            var on = Object.keys(F.styles).filter(function (x) {
+              return F.styles[x];
+            });
+            if (on.length) {
+              delete F.styles[on[on.length - 1]];
+              render();
+            }
+          }
+        });
+        $("f-style-in").addEventListener("input", function (e) {
+          if (!e.inputType || e.inputType === "insertReplacementText") {
+            if (e.target.value.trim()) addFStyles(e.target.value);
+          }
+        });
         $("clear").onclick = function () {
           F = freshF();
           ["f-q", "f-players", "f-age"].forEach(function (i) {
@@ -1907,6 +2193,9 @@
           });
           $("f-time").value = "any";
           $("f-setup").value = "any";
+          $("f-unp").value = "";
+          $("f-unpu").value = "months";
+          $("f-style-in").value = "";
           $("f-hide").checked = false;
           $("f-fav").checked = false;
           render();
@@ -1917,11 +2206,13 @@
         });
         $("roll").onclick = roll;
         $("pick").addEventListener("click", function (e) {
-          if (e.target.getAttribute("data-act") === "check" && current) {
+          var a = e.target.getAttribute("data-act");
+          if (!current) return;
+          if (a === "check") {
             edit(key(current.name), "chk", true);
             e.target.textContent = "Checked off";
             e.target.disabled = true;
-          }
+          } else if (a === "played") edit(key(current.name), "played", today());
         });
         document.addEventListener("click", function (e) {
           var t = e.target.closest ? e.target : e.target.parentNode;
@@ -1999,30 +2290,57 @@
         }
         var eStyles = {};
         function renderEStyles() {
-          var all = BASE.slice();
-          Object.keys(eStyles).forEach(function (x) {
-            if (all.indexOf(x) < 0) all.push(x);
+          var on = Object.keys(eStyles).filter(function (x) {
+            return eStyles[x];
           });
-          $("e-styles").innerHTML = all
+          $("e-styles").innerHTML = on
             .map(function (x) {
               return (
-                '<button type="button" class="chip" data-es="' +
+                '<span class="tag">' +
                 esc(x) +
-                '" aria-pressed="' +
-                !!eStyles[x] +
-                '">' +
+                '<button type="button" data-rm="' +
                 esc(x) +
-                "</button>"
+                '" aria-label="Remove ' +
+                esc(x) +
+                '">&times;</button></span>'
               );
             })
             .join("");
+          var all = BASE.slice();
+          games.forEach(function (g) {
+            g.styles.forEach(function (x) {
+              if (all.indexOf(x) < 0) all.push(x);
+            });
+          });
+          $("e-style-list").innerHTML = all
+            .filter(function (x) {
+              return !eStyles[x];
+            })
+            .map(function (x) {
+              return '<option value="' + esc(x) + '">';
+            })
+            .join("");
+        }
+        function addStyles(txt) {
+          String(txt)
+            .split(/[,;|]/)
+            .forEach(function (t) {
+              t = normStyle(t);
+              if (t && !eStyles[t]) {
+                eStyles[t] = 1;
+              }
+            });
+          $("e-style-in").value = "";
+          renderEStyles();
         }
         function loadForm(k) {
           var g = k ? find(k) : null,
             p = (g && g.players) || [],
             t = (g && g.time) || [];
           $("e-name").value = g ? g.name : "";
-          $("e-name").disabled = !!g;
+          $("e-name").disabled = false;
+          $("e-del").hidden = !g;
+          resetDel();
           $("e-pmin").value = p[0] || "";
           $("e-pmax").value =
             p.length && p[1] !== p[0] && p[1] < 99 ? p[1] : "";
@@ -2039,13 +2357,51 @@
             $("e-diff").value = "";
           $("e-age").value = (g && g.age) || "";
           $("e-setup").value = (g && g.setup) || "";
+          $("e-played").value = (g && g.played) || "";
           eStyles = {};
           (g ? g.styles : []).forEach(function (x) {
             eStyles[x] = 1;
           });
+          $("e-style-in").value = "";
           renderEStyles();
           $("e-msg").textContent = "";
         }
+        var delTimer;
+        function resetDel() {
+          clearTimeout(delTimer);
+          var b = $("e-del");
+          b.removeAttribute("data-arm");
+          b.textContent = "Delete game";
+        }
+        function deleteGame(k) {
+          var g = find(k);
+          if (!g) return;
+          var o = pending[k] || {};
+          games.splice(games.indexOf(g), 1);
+          delete checked[k];
+          if (o.isNew) delete pending[k];
+          else pending[k] = { del: true, from: o.from };
+          if (current && key(current.name) === k) {
+            current = null;
+            showPick(null);
+          }
+          savePending();
+          closeSheet();
+          render();
+        }
+        $("e-del").onclick = function () {
+          var k = $("e-pick").value;
+          if (!k) return;
+          if (!this.getAttribute("data-arm")) {
+            this.setAttribute("data-arm", "1");
+            this.textContent = "Tap again to delete";
+            clearTimeout(delTimer);
+            delTimer = setTimeout(resetDel, 4000);
+            return;
+          }
+          resetDel();
+          deleteGame(k);
+        };
         function openSheet() {
           fillPick("");
           loadForm("");
@@ -2063,6 +2419,7 @@
           return !a ? "" : !b || b === a ? a : a + " to " + b;
         }
         function saveGame() {
+          if ($("e-style-in").value.trim()) addStyles($("e-style-in").value);
           var k = $("e-pick").value,
             name = $("e-name").value.trim(),
             nk = key(name),
@@ -2077,6 +2434,10 @@
               "That game is already on the shelf. Pick it from the Game list to edit it.";
             return;
           }
+          if (k && nk !== k && find(nk)) {
+            m.textContent = "Another game already has that name.";
+            return;
+          }
           var row = {
             Players: rg($("e-pmin").value, $("e-pmax").value),
             Type: $("e-type").value,
@@ -2087,15 +2448,32 @@
               })
               .join(", "),
             Mode: $("e-mode").value,
-            Difficulty: $("e-diff").value,
+            Difficulty:
+              { easy: "light", hard: "heavy" }[$("e-diff").value] ||
+              $("e-diff").value,
             Age: $("e-age").value.trim(),
             Setup: $("e-setup").value.trim(),
+            "Last Played": $("e-played").value,
           };
+          row.Name = name;
           if (k) {
+            var o = pending[k] || {};
             applyRow(find(k), row);
-            (pending[k] = pending[k] || {}).row = row;
+            o.row = row;
+            delete o.played;
+            if (nk !== k) {
+              delete pending[k];
+              if (!o.isNew) {
+                o.from = o.from || k;
+                if (o.from === nk) delete o.from;
+              }
+              pending[nk] = o;
+              if (checked[k]) {
+                delete checked[k];
+                checked[nk] = 1;
+              }
+            } else pending[k] = o;
           } else {
-            row.Name = name;
             games.push(newGame(row));
             pending[nk] = { isNew: true, row: row };
           }
@@ -2112,10 +2490,31 @@
           loadForm(e.target.value);
         });
         $("e-styles").addEventListener("click", function (e) {
-          var x = e.target.getAttribute("data-es");
+          var x = e.target.getAttribute("data-rm");
           if (x) {
-            eStyles[x] = !eStyles[x];
+            delete eStyles[x];
             renderEStyles();
+            $("e-style-in").focus();
+          }
+        });
+        $("e-style-in").addEventListener("keydown", function (e) {
+          var v = e.target.value;
+          if (e.key === "Enter" || e.key === ",") {
+            e.preventDefault();
+            addStyles(v);
+          } else if (e.key === "Backspace" && !v) {
+            var on = Object.keys(eStyles).filter(function (x) {
+              return eStyles[x];
+            });
+            if (on.length) {
+              delete eStyles[on[on.length - 1]];
+              renderEStyles();
+            }
+          }
+        });
+        $("e-style-in").addEventListener("input", function (e) {
+          if (!e.inputType || e.inputType === "insertReplacementText") {
+            if (e.target.value.trim()) addStyles(e.target.value);
           }
         });
         $("editform").addEventListener("submit", function (e) {
