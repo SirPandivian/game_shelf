@@ -1,8 +1,8 @@
 Name,Players,Type,Time,Style,Mode,Difficulty,Age,Setup,Rating,Favorite,Last Played,Checked
 Uno,2 to 10,card,20,"fast-paced, luck",FFA,light,6,1,,,,
-Catan,3 to 4,board,90,"strategy, luck",FFA,medium,10,10,4,yes,2026-11-14,yes
+Catan,3 to 4,board,90,"strategy, luck",FFA,medium,10,10,,,2026-11-14,
 Risk,2 to 6,board,120,"risk, strategy",FFA,heavy,10,10,,,,
-Exploding Kittens,2 to 5,card,15,"fast-paced, luck",FFA,light,7,2,4,yes,,
+Exploding Kittens,2 to 5,card,15,"fast-paced, luck",FFA,light,7,2,,,,
 Ticket to Ride,2 to 5,board,60,strategy,FFA,medium,8,5,,,,
 Skip-Bo,2 to 6,card,30,fast-paced,FFA,light,7,2,,,,
 Carcassonne,2 to 5,board,45,strategy,FFA,medium,8,5,,,,
@@ -10,4 +10,4 @@ Sushi Go!,2 to 5,card,15,"fast-paced, strategy",FFA,light,8,3,,,,
 Monopoly,2 to 8,board,120,"risk, luck",FFA,medium,8,10,,,,
 Codenames,4 to 8,board,20,"fast-paced, strategy",Teams,medium,10,3,,,,
 Poker,2 to 9,card,60,"risk, luck",FFA,medium,12,1,,,,
-Pandemic,2 to 4,board,60,strategy,Co-op,heavy,10,10,5,yes,2026-10-30,yes
+Pandemic,2 to 4,board,60,strategy,Co-op,heavy,10,10,,,2026-10-30,
