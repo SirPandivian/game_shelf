@@ -756,9 +756,9 @@
           <label class="f"
             >Difficulty<select id="f-diff">
               <option value="all">Any difficulty</option>
-              <option value="light">Light</option>
+              <option value="easy">Easy</option>
               <option value="medium">Medium</option>
-              <option value="heavy">Heavy</option>
+              <option value="hard">Hard</option>
             </select></label
           >
           <label class="f"
@@ -859,9 +859,9 @@
           <label
             >Difficulty<select id="e-diff">
               <option value="">Not set</option>
-              <option value="light">Light</option>
+              <option value="easy">Easy</option>
               <option value="medium">Medium</option>
-              <option value="heavy">Heavy</option>
+              <option value="hard">Hard</option>
             </select></label
           ><label
             >Youngest age<input
@@ -963,7 +963,7 @@
             "fast-paced, luck",
             "competitive",
             "no",
-            "light",
+            "easy",
             "6",
             "1",
             "",
@@ -993,7 +993,7 @@
             "risk, strategy",
             "competitive",
             "no",
-            "heavy",
+            "hard",
             "10",
             "10",
             "",
@@ -1008,7 +1008,7 @@
             "fast-paced, luck",
             "competitive",
             "no",
-            "light",
+            "easy",
             "7",
             "2",
             "",
@@ -1038,7 +1038,7 @@
             "fast-paced",
             "competitive",
             "no",
-            "light",
+            "easy",
             "7",
             "2",
             "",
@@ -1068,7 +1068,7 @@
             "fast-paced, strategy",
             "competitive",
             "no",
-            "light",
+            "easy",
             "8",
             "3",
             "",
@@ -1128,7 +1128,7 @@
             "strategy",
             "coop",
             "no",
-            "heavy",
+            "hard",
             "10",
             "10",
             "5",
@@ -1543,9 +1543,9 @@
           o.diff = !df
             ? null
             : /light|easy|low|^1/.test(df)
-              ? "light"
+              ? "easy"
               : /heavy|hard|high|complex|^3/.test(df)
-                ? "heavy"
+                ? "hard"
                 : "medium";
           var ag = String(pick(/^(min\w* )?ages?/)).match(/\d+/);
           o.age = ag ? +ag[0] : null;
