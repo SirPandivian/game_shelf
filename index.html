@@ -768,10 +768,106 @@
       .sheet .styles {
         margin-top: 6px;
       }
+      .sgrid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 10px;
+        margin-top: 8px;
+      }
+      .sgrid > label {
+        grid-column: span 3;
+        margin-top: 0;
+        min-width: 0;
+      }
+      .sgrid > label.w {
+        grid-column: span 6;
+      }
+      .sgrid .sfull {
+        grid-column: 1/-1;
+      }
+      .sgrid .sfull label {
+        margin-top: 0;
+      }
+      @media (min-width: 520px) {
+        .sgrid {
+          grid-template-columns: repeat(12, 1fr);
+        }
+        .sgrid > label {
+          grid-column: span 4;
+        }
+        .sgrid > label.q {
+          grid-column: span 3;
+        }
+        .sgrid > label.w {
+          grid-column: span 6;
+        }
+      }
+      .sheet .sgrid input[type="number"],
+      .sheet .sgrid input[type="date"],
+      .sheet .sgrid input[type="text"],
+      .sheet .sgrid select {
+        display: block;
+        width: 100%;
+        height: 44px;
+        min-width: 0;
+        margin-top: 4px;
+        padding: 0 12px;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        color: var(--ink);
+        font: inherit;
+        font-size: 16px;
+        -webkit-appearance: none;
+        appearance: none;
+      }
+      .sheet .sgrid select {
+        background-image:
+          linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+          linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+        background-position:
+          calc(100% - 18px) 19px,
+          calc(100% - 13px) 19px;
+        background-size: 5px 5px;
+        background-repeat: no-repeat;
+        padding-right: 32px;
+      }
+      .sheet .sgrid input[type="number"] {
+        -moz-appearance: textfield;
+      }
+      .sheet .sgrid input::-webkit-inner-spin-button,
+      .sheet .sgrid input::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+      .sheet .sgrid input[type="date"] {
+        text-align: left;
+      }
+      .sheet .sgrid input[type="date"]::-webkit-date-and-time-value {
+        text-align: left;
+      }
+      .sheet .sgrid .tagbox {
+        margin-top: 4px;
+        min-height: 44px;
+      }
+      .sheet .sgrid .tagbox input[type="text"] {
+        height: auto;
+        border: 0;
+        background: transparent;
+        padding: 8px 4px;
+        margin: 0;
+        -webkit-appearance: none;
+        flex: 1;
+        min-width: 120px;
+        width: auto;
+      }
+      .msg:empty {
+        display: none;
+      }
       .sheet .btns {
         display: flex;
         gap: 8px;
-        margin-top: 14px;
+        margin-top: 12px;
         flex-wrap: wrap;
       }
     </style>
@@ -949,45 +1045,47 @@
         <button class="x" id="sheetx" aria-label="Close">&times;</button>
       </div>
       <form id="editform">
-        <label>Game<select id="e-pick"></select></label>
-        <label>Name<input type="text" id="e-name" autocomplete="off" /></label>
-        <div class="two">
-          <label
-            >Players, fewest<input
+        <div class="sgrid">
+          <label class="w">Game<select id="e-pick"></select></label>
+          <label class="w"
+            >Name<input type="text" id="e-name" autocomplete="off"
+          /></label>
+          <label class="q"
+            >Fewest players<input
               type="number"
               id="e-pmin"
               min="1"
-              inputmode="numeric" /></label
-          ><label
-            >Players, most<input
+              inputmode="numeric"
+          /></label>
+          <label class="q"
+            >Most players<input
               type="number"
               id="e-pmax"
               min="1"
               inputmode="numeric"
           /></label>
-        </div>
-        <div class="two">
-          <label
-            >Time in minutes<input
+          <label class="q"
+            >Time (min)<input
               type="number"
               id="e-tmin"
               min="1"
-              inputmode="numeric" /></label
-          ><label
-            >Longest time (optional)<input
+              inputmode="numeric"
+          /></label>
+          <label class="q"
+            >Longest (min)<input
               type="number"
               id="e-tmax"
               min="1"
               inputmode="numeric"
+              placeholder="Optional"
           /></label>
-        </div>
-        <div class="two">
           <label
             >Card or board<select id="e-type">
               <option value="board">Board</option>
               <option value="card">Card</option>
             </select></label
-          ><label
+          >
+          <label
             >How you play<select id="e-mode">
               <option value="">Not set</option>
               <option value="Co-op">Co-op</option>
@@ -995,8 +1093,6 @@
               <option value="FFA">FFA</option>
             </select></label
           >
-        </div>
-        <div class="two">
           <label
             >Difficulty<select id="e-diff">
               <option value="">Not set</option>
@@ -1004,42 +1100,44 @@
               <option value="medium">Medium</option>
               <option value="hard">Hard</option>
             </select></label
-          ><label
+          >
+          <label
             >Youngest age<input
               type="number"
               id="e-age"
               min="1"
               inputmode="numeric"
           /></label>
-        </div>
-        <div class="two">
           <label
-            >Setup time in minutes<input
+            >Setup (min)<input
               type="number"
               id="e-setup"
               min="0"
-              inputmode="numeric" /></label
-          ><label>Last played<input type="date" id="e-played" /></label>
+              inputmode="numeric"
+          /></label>
+          <label>Last played<input type="date" id="e-played" /></label>
+          <div class="sfull">
+            <label for="e-style-in"
+              >Style
+              <span style="font-weight: 400"
+                >(type a style, press Enter to add)</span
+              ></label
+            >
+            <div class="tagbox">
+              <span id="e-styles" style="display: contents"></span
+              ><input
+                type="text"
+                id="e-style-in"
+                list="e-style-list"
+                placeholder="Add a style"
+                autocomplete="off"
+                autocapitalize="none"
+                enterkeyhint="done"
+              />
+            </div>
+            <datalist id="e-style-list"></datalist>
+          </div>
         </div>
-        <label for="e-style-in"
-          >Style
-          <span style="font-weight: 400"
-            >(type a style, press Enter to add)</span
-          ></label
-        >
-        <div class="tagbox">
-          <span id="e-styles" style="display: contents"></span
-          ><input
-            type="text"
-            id="e-style-in"
-            list="e-style-list"
-            placeholder="Add a style"
-            autocomplete="off"
-            autocapitalize="none"
-            enterkeyhint="done"
-          />
-        </div>
-        <datalist id="e-style-list"></datalist>
         <div class="msg" id="e-msg" role="status"></div>
         <div class="btns">
           <button class="btn" type="submit">Save game</button
