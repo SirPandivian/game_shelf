@@ -1,318 +1,1789 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Game Shelf</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;700&display=swap">
-<style>
-:root{--empty:#c9c7bd;--faint:#e8e6de;--bg:#e8eee9;--surface:#fbfaf6;--ink:#1b252b;--muted:#5d6b70;--line:#cfd8d3;--wood:#7a4f2a;--wood2:#a1713f;--back:#d5dfd8;--chip:#e6ece8;--accent:#f2c230;--accent-ink:#241a00;--ok:#2f7d4f;--star:#d99a00;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--empty:#4a5b5e;--faint:#27373a;--bg:#0f1618;--surface:#1a2528;--ink:#e8efec;--muted:#93a6a8;--line:#2b3b3e;--wood:#4a2f19;--wood2:#6b4526;--back:#142023;--chip:#233437;--ok:#6cc58d;--star:#f2c230}}
-:root[data-theme="dark"]{--empty:#4a5b5e;--faint:#27373a;--bg:#0f1618;--surface:#1a2528;--ink:#e8efec;--muted:#93a6a8;--line:#2b3b3e;--wood:#4a2f19;--wood2:#6b4526;--back:#142023;--chip:#233437;--ok:#6cc58d;--star:#f2c230}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "DM Sans",system-ui,sans-serif;-webkit-text-size-adjust:100%}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
-.wrap{max-width:640px;margin:0 auto;padding:0 12px 120px}
-header{background:linear-gradient(var(--wood2),var(--wood));color:#f8ecd9;margin:0 -12px 14px;padding:20px 16px 16px;border-bottom:4px solid rgba(0,0,0,.25)}
-header .in{max-width:640px;margin:0 auto;display:flex;justify-content:space-between;align-items:end;gap:12px}
-h1{font:800 clamp(1.8rem,8vw,2.4rem)/1 "Bricolage Grotesque",system-ui,sans-serif;margin:0;letter-spacing:-.02em}
-.prog{text-align:right;font-size:.9rem}
-.bar{height:6px;background:rgba(0,0,0,.3);border-radius:3px;margin-top:6px;overflow:hidden;width:120px;margin-left:auto}
-.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
-.tabs{display:flex;gap:6px;margin-bottom:10px;background:var(--chip);padding:4px;border-radius:12px}
-.tabs button{flex:1;font:700 1rem "Bricolage Grotesque",sans-serif;padding:11px;border:0;background:transparent;color:var(--muted);border-radius:9px;cursor:pointer}
-.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.2)}
-.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--bg);padding:8px 0;display:flex;gap:8px}
-input[type=number],input[type=search],select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%}
-.topbar input{flex:1;min-width:0}
-.ftoggle{font:700 .95rem "DM Sans",sans-serif;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:0 14px;cursor:pointer;white-space:nowrap}
-.ftoggle[aria-expanded="true"]{background:var(--ink);color:var(--bg)}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin:4px 0 14px}
-.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-label.f{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--muted);font-weight:500}
-.styles{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.styles span{font-size:.8rem;color:var(--muted);font-weight:500}
-.chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:8px 14px;font:500 .9rem "DM Sans",sans-serif;cursor:pointer}
-.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
-.row2{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap;font-size:.9rem}
-.row2 label{display:flex;gap:8px;align-items:center;cursor:pointer;min-height:32px}
-.row2 input{width:20px;height:20px;accent-color:var(--ok)}
-button.link{background:none;border:0;color:var(--ink);text-decoration:underline;cursor:pointer;font:inherit;padding:8px 0}
-ul.cab{list-style:none;margin:0;padding:16px 10px 8px;background:var(--back);border-left:12px solid var(--wood);border-right:12px solid var(--wood);box-shadow:inset 0 8px 14px rgba(0,0,0,.18)}
-li.g{position:relative;display:flex;gap:12px;align-items:center;background:var(--surface);border-radius:6px 6px 2px 2px;border-left:9px solid hsl(var(--h) 45% 48%);padding:12px 12px 12px 12px;margin-bottom:26px;box-shadow:0 1px 2px rgba(0,0,0,.2)}
-li.g::after{content:"";position:absolute;left:-10px;right:-10px;bottom:-14px;height:14px;background:linear-gradient(var(--wood2),var(--wood));border-top:2px solid rgba(255,255,255,.18);box-shadow:0 5px 6px rgba(0,0,0,.25)}
-li.g input{width:26px;height:26px;accent-color:var(--ok);flex:none;cursor:pointer;margin:0}
-li.g .gb{flex:1;min-width:0}
-li.g.done{opacity:.6}
-li.g.done .n{text-decoration:line-through}
-.n{font:700 1.1rem/1.2 "Bricolage Grotesque",sans-serif;display:block}
-.star{color:var(--star);font-size:1.5rem;line-height:1;flex:none}
-.nm{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}
-.stars{font-size:1.3rem;padding:6px 0;cursor:pointer;line-height:1;white-space:nowrap;background:linear-gradient(90deg,var(--star) var(--p),var(--empty) var(--p));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
-.stars.none{background:none;color:var(--faint);-webkit-text-fill-color:var(--faint)}
-.pick .stars{--star:#241a00;--empty:rgba(0,0,0,.25);font-size:1.6rem}
-.meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-.pill{font-size:.78rem;background:var(--chip);border-radius:6px;padding:2px 8px;color:var(--muted)}
-li.empty{text-align:center;color:var(--muted);padding:28px 8px 36px}
-.pick{background:var(--accent);color:var(--accent-ink);border-radius:16px;padding:28px 18px;text-align:center;min-height:220px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;margin-bottom:12px}
-.pick .big{font:800 clamp(1.8rem,9vw,2.8rem)/1.1 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em;word-break:break-word}
-.pick .star{color:var(--accent-ink)}
-.pick .pill{background:rgba(0,0,0,.12);color:var(--accent-ink)}
-.pick.rolling .big{opacity:.55}
-.btn{font:700 1rem "Bricolage Grotesque",sans-serif;border:0;border-radius:12px;padding:14px 22px;cursor:pointer;background:var(--ink);color:var(--bg)}
-.btn.full{width:100%;font-size:1.1rem;padding:16px}
-.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
-.poolinfo{text-align:center;color:var(--muted);font-size:.9rem;margin-top:10px}
-.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;font:700 1rem "Bricolage Grotesque",sans-serif;background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;padding:14px 20px;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
-.pop{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:20;width:min(360px,calc(100vw - 32px));max-height:calc(100% - 140px);overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.pop h2{font:800 1.2rem "Bricolage Grotesque",sans-serif;margin:0 0 6px}
-.pop p{font-size:.85rem;color:var(--muted);margin:6px 0}
-.pop .top{display:flex;justify-content:space-between;align-items:center}
-.pop .x{background:none;border:0;font-size:1.6rem;line-height:1;color:var(--muted);cursor:pointer;padding:4px 8px}
-.pop input[type=file]{width:100%;font-size:.9rem;margin:6px 0}
-.pop textarea{min-height:80px;font-family:ui-monospace,monospace;font-size:14px;margin:6px 0}
-.pop details summary{cursor:pointer;font-weight:700;font-size:.9rem;padding:6px 0}
-.pop .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.pop .btn{padding:10px 14px;font-size:.9rem}
-code{background:var(--chip);padding:1px 5px;border-radius:4px;font-size:.85em}
-.msg{font-size:.88rem;margin-top:8px;color:var(--ok)}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
-@media (min-width:520px){.filters{grid-template-columns:repeat(3,1fr)}}
-.star.off{color:var(--empty)}
-button.star{background:none;border:0;padding:8px;cursor:pointer}
-.pop label{display:block;font-size:.8rem;color:var(--muted);margin-top:8px}
-.pop input[type=text],.pop input[type=password]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;margin-top:3px}
-.msg a{color:var(--ink)}
-</style>
-</head>
-<body>
-<div class="wrap">
-<header><div class="in"><h1>Game Shelf</h1><div class="prog"><div id="count"></div><div class="bar"><i id="barfill"></i></div></div></div></header>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Game Shelf</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;700&display=swap"
+    />
+    <style>
+      :root {
+        --empty: #c9c7bd;
+        --faint: #e8e6de;
+        --bg: #e8eee9;
+        --surface: #fbfaf6;
+        --ink: #1b252b;
+        --muted: #5d6b70;
+        --line: #cfd8d3;
+        --wood: #7a4f2a;
+        --wood2: #a1713f;
+        --back: #d5dfd8;
+        --chip: #e6ece8;
+        --accent: #f2c230;
+        --accent-ink: #241a00;
+        --ok: #2f7d4f;
+        --star: #d99a00;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --empty: #4a5b5e;
+          --faint: #27373a;
+          --bg: #0f1618;
+          --surface: #1a2528;
+          --ink: #e8efec;
+          --muted: #93a6a8;
+          --line: #2b3b3e;
+          --wood: #4a2f19;
+          --wood2: #6b4526;
+          --back: #142023;
+          --chip: #233437;
+          --ok: #6cc58d;
+          --star: #f2c230;
+        }
+      }
+      :root[data-theme="dark"] {
+        --empty: #4a5b5e;
+        --faint: #27373a;
+        --bg: #0f1618;
+        --surface: #1a2528;
+        --ink: #e8efec;
+        --muted: #93a6a8;
+        --line: #2b3b3e;
+        --wood: #4a2f19;
+        --wood2: #6b4526;
+        --back: #142023;
+        --chip: #233437;
+        --ok: #6cc58d;
+        --star: #f2c230;
+      }
+      html {
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.45 "DM Sans",
+          system-ui,
+          sans-serif;
+        -webkit-text-size-adjust: 100%;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0 0 auto;
+        height: env(safe-area-inset-top, 0px);
+        background: var(--bg);
+        z-index: 10;
+      }
+      .wrap {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 0 12px 120px;
+      }
+      header {
+        background: linear-gradient(var(--wood2), var(--wood));
+        color: #f8ecd9;
+        margin: 0 -12px 14px;
+        padding: 20px 16px 16px;
+        border-bottom: 4px solid rgba(0, 0, 0, 0.25);
+      }
+      header .in {
+        max-width: 640px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 12px;
+      }
+      h1 {
+        font:
+          800 clamp(1.8rem, 8vw, 2.4rem)/1 "Bricolage Grotesque",
+          system-ui,
+          sans-serif;
+        margin: 0;
+        letter-spacing: -0.02em;
+      }
+      .prog {
+        text-align: right;
+        font-size: 0.9rem;
+      }
+      .bar {
+        height: 6px;
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 3px;
+        margin-top: 6px;
+        overflow: hidden;
+        width: 120px;
+        margin-left: auto;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: var(--accent);
+        width: 0;
+        transition: width 0.25s;
+      }
+      .tabs {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 10px;
+        background: var(--chip);
+        padding: 4px;
+        border-radius: 12px;
+      }
+      .tabs button {
+        flex: 1;
+        font:
+          700 1rem "Bricolage Grotesque",
+          sans-serif;
+        padding: 11px;
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        border-radius: 9px;
+        cursor: pointer;
+      }
+      .tabs button[aria-selected="true"] {
+        background: var(--surface);
+        color: var(--ink);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      }
+      .topbar {
+        position: sticky;
+        top: env(safe-area-inset-top, 0px);
+        z-index: 11;
+        background: var(--bg);
+        padding: 8px 0;
+        display: flex;
+        gap: 8px;
+      }
+      input[type="number"],
+      input[type="search"],
+      select,
+      textarea {
+        font: inherit;
+        font-size: 16px;
+        color: var(--ink);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 11px 12px;
+        width: 100%;
+      }
+      .topbar input {
+        flex: 1;
+        min-width: 0;
+      }
+      .ftoggle {
+        font:
+          700 0.95rem "DM Sans",
+          sans-serif;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        color: var(--ink);
+        border-radius: 10px;
+        padding: 0 14px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .ftoggle[aria-expanded="true"] {
+        background: var(--ink);
+        color: var(--bg);
+      }
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 14px;
+        margin: 4px 0 14px;
+      }
+      .filters {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      label.f {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 0.8rem;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .styles {
+        grid-column: 1/-1;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      .styles span {
+        font-size: 0.8rem;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .chip {
+        border: 1px solid var(--line);
+        background: var(--chip);
+        color: var(--ink);
+        border-radius: 999px;
+        padding: 8px 14px;
+        font:
+          500 0.9rem "DM Sans",
+          sans-serif;
+        cursor: pointer;
+      }
+      .chip[aria-pressed="true"] {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: var(--accent);
+        font-weight: 700;
+      }
+      .row2 {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-top: 12px;
+        flex-wrap: wrap;
+        font-size: 0.9rem;
+      }
+      .row2 label {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        cursor: pointer;
+        min-height: 32px;
+      }
+      .row2 input {
+        width: 20px;
+        height: 20px;
+        accent-color: var(--ok);
+      }
+      button.link {
+        background: none;
+        border: 0;
+        color: var(--ink);
+        text-decoration: underline;
+        cursor: pointer;
+        font: inherit;
+        padding: 8px 0;
+      }
+      ul.cab {
+        list-style: none;
+        margin: 0;
+        padding: 16px 10px 8px;
+        background: var(--back);
+        border-left: 12px solid var(--wood);
+        border-right: 12px solid var(--wood);
+        box-shadow: inset 0 8px 14px rgba(0, 0, 0, 0.18);
+      }
+      li.g {
+        position: relative;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        background: var(--surface);
+        border-radius: 6px 6px 2px 2px;
+        border-left: 9px solid hsl(var(--h) 45% 48%);
+        padding: 12px 12px 12px 12px;
+        margin-bottom: 26px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+      }
+      li.g::after {
+        content: "";
+        position: absolute;
+        left: -10px;
+        right: -10px;
+        bottom: -14px;
+        height: 14px;
+        background: linear-gradient(var(--wood2), var(--wood));
+        border-top: 2px solid rgba(255, 255, 255, 0.18);
+        box-shadow: 0 5px 6px rgba(0, 0, 0, 0.25);
+      }
+      li.g input {
+        width: 26px;
+        height: 26px;
+        accent-color: var(--ok);
+        flex: none;
+        cursor: pointer;
+        margin: 0;
+      }
+      li.g .gb {
+        flex: 1;
+        min-width: 0;
+      }
+      li.g.done {
+        opacity: 0.6;
+      }
+      li.g.done .n {
+        text-decoration: line-through;
+      }
+      .n {
+        font:
+          700 1.1rem/1.2 "Bricolage Grotesque",
+          sans-serif;
+        display: block;
+      }
+      .star {
+        color: var(--star);
+        font-size: 1.5rem;
+        line-height: 1;
+        flex: none;
+      }
+      .nm {
+        display: flex;
+        align-items: center;
+        gap: 4px 10px;
+        flex-wrap: wrap;
+      }
+      .stars {
+        font-size: 1.3rem;
+        padding: 6px 0;
+        cursor: pointer;
+        line-height: 1;
+        white-space: nowrap;
+        background: linear-gradient(
+          90deg,
+          var(--star) var(--p),
+          var(--empty) var(--p)
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+      }
+      .stars.none {
+        background: none;
+        color: var(--faint);
+        -webkit-text-fill-color: var(--faint);
+      }
+      .pick .stars {
+        --star: #241a00;
+        --empty: rgba(0, 0, 0, 0.25);
+        font-size: 1.6rem;
+      }
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-top: 6px;
+      }
+      .pill {
+        font-size: 0.78rem;
+        background: var(--chip);
+        border-radius: 6px;
+        padding: 2px 8px;
+        color: var(--muted);
+      }
+      li.empty {
+        text-align: center;
+        color: var(--muted);
+        padding: 28px 8px 36px;
+      }
+      .pick {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-radius: 16px;
+        padding: 28px 18px;
+        text-align: center;
+        min-height: 220px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .pick .big {
+        font:
+          800 clamp(1.8rem, 9vw, 2.8rem)/1.1 "Bricolage Grotesque",
+          sans-serif;
+        letter-spacing: -0.02em;
+        word-break: break-word;
+      }
+      .pick .star {
+        color: var(--accent-ink);
+      }
+      .pick .pill {
+        background: rgba(0, 0, 0, 0.12);
+        color: var(--accent-ink);
+      }
+      .pick.rolling .big {
+        opacity: 0.55;
+      }
+      .btn {
+        font:
+          700 1rem "Bricolage Grotesque",
+          sans-serif;
+        border: 0;
+        border-radius: 12px;
+        padding: 14px 22px;
+        cursor: pointer;
+        background: var(--ink);
+        color: var(--bg);
+      }
+      .btn.full {
+        width: 100%;
+        font-size: 1.1rem;
+        padding: 16px;
+      }
+      .btn.alt {
+        background: transparent;
+        color: var(--ink);
+        border: 2px solid var(--line);
+      }
+      .poolinfo {
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.9rem;
+        margin-top: 10px;
+      }
+      .fab {
+        position: fixed;
+        right: 16px;
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        z-index: 20;
+        font:
+          700 1rem "Bricolage Grotesque",
+          sans-serif;
+        background: var(--accent);
+        color: var(--accent-ink);
+        border: 0;
+        border-radius: 999px;
+        padding: 14px 20px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+        cursor: pointer;
+      }
+      .pop {
+        position: fixed;
+        right: 16px;
+        bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+        z-index: 20;
+        width: min(360px, calc(100vw - 32px));
+        max-height: calc(100% - 140px);
+        overflow-y: auto;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      }
+      .pop h2 {
+        font:
+          800 1.2rem "Bricolage Grotesque",
+          sans-serif;
+        margin: 0 0 6px;
+      }
+      .pop p {
+        font-size: 0.85rem;
+        color: var(--muted);
+        margin: 6px 0;
+      }
+      .pop .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .pop .x {
+        background: none;
+        border: 0;
+        font-size: 1.6rem;
+        line-height: 1;
+        color: var(--muted);
+        cursor: pointer;
+        padding: 4px 8px;
+      }
+      .pop input[type="file"] {
+        width: 100%;
+        font-size: 0.9rem;
+        margin: 6px 0;
+      }
+      .pop textarea {
+        min-height: 80px;
+        font-family: ui-monospace, monospace;
+        font-size: 14px;
+        margin: 6px 0;
+      }
+      .pop details summary {
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 0.9rem;
+        padding: 6px 0;
+      }
+      .pop .btns {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+      }
+      .pop .btn {
+        padding: 10px 14px;
+        font-size: 0.9rem;
+      }
+      code {
+        background: var(--chip);
+        padding: 1px 5px;
+        border-radius: 4px;
+        font-size: 0.85em;
+      }
+      .msg {
+        font-size: 0.88rem;
+        margin-top: 8px;
+        color: var(--ok);
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+      @media (min-width: 520px) {
+        .filters {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+      .star.off {
+        color: var(--empty);
+      }
+      button.star {
+        background: none;
+        border: 0;
+        padding: 8px;
+        cursor: pointer;
+      }
+      .pop label {
+        display: block;
+        font-size: 0.8rem;
+        color: var(--muted);
+        margin-top: 8px;
+      }
+      .pop input[type="text"],
+      .pop input[type="password"] {
+        font: inherit;
+        font-size: 16px;
+        color: var(--ink);
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 12px;
+        width: 100%;
+        margin-top: 3px;
+      }
+      .msg a {
+        color: var(--ink);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="in">
+          <h1>Game Shelf</h1>
+          <div class="prog">
+            <div id="count"></div>
+            <div class="bar"><i id="barfill"></i></div>
+          </div>
+        </div>
+      </header>
 
-<div class="tabs" role="tablist">
-<button role="tab" id="t-list" aria-selected="true">Shelf</button>
-<button role="tab" id="t-rand" aria-selected="false">Random pick</button>
-</div>
+      <div class="tabs" role="tablist">
+        <button role="tab" id="t-list" aria-selected="true">Shelf</button>
+        <button role="tab" id="t-rand" aria-selected="false">
+          Random pick
+        </button>
+      </div>
 
-<div class="topbar">
-<input type="search" id="f-q" placeholder="Search games" aria-label="Search games">
-<button class="ftoggle" id="ftoggle" aria-expanded="false" aria-controls="fpanel">Filters</button>
-</div>
+      <div class="topbar">
+        <input
+          type="search"
+          id="f-q"
+          placeholder="Search games"
+          aria-label="Search games"
+        />
+        <button
+          class="ftoggle"
+          id="ftoggle"
+          aria-expanded="false"
+          aria-controls="fpanel"
+        >
+          Filters
+        </button>
+      </div>
 
-<div class="panel" id="fpanel" hidden>
-<div class="filters">
-<label class="f">Players at the table<input type="number" id="f-players" min="1" max="20" placeholder="Any" inputmode="numeric"></label>
-<label class="f">Youngest player’s age<input type="number" id="f-age" min="1" max="99" placeholder="Any" inputmode="numeric"></label>
-<label class="f">Card or board<select id="f-format"><option value="all">Both</option><option value="card">Card games</option><option value="board">Board games</option></select></label>
-<label class="f">Time available<select id="f-time"><option value="any">Any length</option><option value="15">Up to 15 min</option><option value="30">Up to 30 min</option><option value="60">Up to 1 hour</option><option value="90">Up to 1.5 hours</option><option value="120">Up to 2 hours</option></select></label>
-<label class="f">How you play<select id="f-mode"><option value="all">Any</option><option value="coop">Co-op</option><option value="teams">Teams</option><option value="ffa">FFA (free for all)</option></select></label>
-<label class="f">Difficulty<select id="f-diff"><option value="all">Any difficulty</option><option value="light">Light</option><option value="medium">Medium</option><option value="heavy">Heavy</option></select></label>
-<label class="f">Setup time<select id="f-setup"><option value="any">Any setup</option><option value="5">Up to 5 min</option><option value="10">Up to 10 min</option><option value="20">Up to 20 min</option></select></label>
-<div class="styles" id="styles"></div>
-</div>
-<div class="row2"><span style="display:flex;gap:18px;flex-wrap:wrap"><label><input type="checkbox" id="f-hide"> Hide checked</label><label><input type="checkbox" id="f-fav"> Favorites only</label></span><button class="link" id="clear">Clear filters</button></div>
-</div>
+      <div class="panel" id="fpanel" hidden>
+        <div class="filters">
+          <label class="f"
+            >Players at the table<input
+              type="number"
+              id="f-players"
+              min="1"
+              max="20"
+              placeholder="Any"
+              inputmode="numeric"
+          /></label>
+          <label class="f"
+            >Youngest player’s age<input
+              type="number"
+              id="f-age"
+              min="1"
+              max="99"
+              placeholder="Any"
+              inputmode="numeric"
+          /></label>
+          <label class="f"
+            >Card or board<select id="f-format">
+              <option value="all">Both</option>
+              <option value="card">Card games</option>
+              <option value="board">Board games</option>
+            </select></label
+          >
+          <label class="f"
+            >Time available<select id="f-time">
+              <option value="any">Any length</option>
+              <option value="15">Up to 15 min</option>
+              <option value="30">Up to 30 min</option>
+              <option value="60">Up to 1 hour</option>
+              <option value="90">Up to 1.5 hours</option>
+              <option value="120">Up to 2 hours</option>
+            </select></label
+          >
+          <label class="f"
+            >How you play<select id="f-mode">
+              <option value="all">Any</option>
+              <option value="coop">Co-op</option>
+              <option value="teams">Teams</option>
+              <option value="ffa">FFA (free for all)</option>
+            </select></label
+          >
+          <label class="f"
+            >Difficulty<select id="f-diff">
+              <option value="all">Any difficulty</option>
+              <option value="light">Light</option>
+              <option value="medium">Medium</option>
+              <option value="heavy">Heavy</option>
+            </select></label
+          >
+          <label class="f"
+            >Setup time<select id="f-setup">
+              <option value="any">Any setup</option>
+              <option value="5">Up to 5 min</option>
+              <option value="10">Up to 10 min</option>
+              <option value="20">Up to 20 min</option>
+            </select></label
+          >
+          <div class="styles" id="styles"></div>
+        </div>
+        <div class="row2">
+          <span style="display: flex; gap: 18px; flex-wrap: wrap"
+            ><label><input type="checkbox" id="f-hide" /> Hide checked</label
+            ><label
+              ><input type="checkbox" id="f-fav" /> Favorites only</label
+            ></span
+          ><button class="link" id="clear">Clear filters</button>
+        </div>
+      </div>
 
-<section id="v-list"><ul id="list" class="cab"></ul></section>
+      <section id="v-list"><ul id="list" class="cab"></ul></section>
 
-<section id="v-rand" hidden>
-<div class="pick" id="pick" aria-live="polite"></div>
-<button class="btn full" id="roll">Pick a random game</button>
-<div class="poolinfo" id="poolinfo"></div>
-</section>
-</div>
+      <section id="v-rand" hidden>
+        <div class="pick" id="pick" aria-live="polite"></div>
+        <button class="btn full" id="roll">Pick a random game</button>
+        <div class="poolinfo" id="poolinfo"></div>
+      </section>
+    </div>
 
-<button class="fab" id="fab" aria-expanded="false" aria-controls="pop">Sync</button>
-<div class="pop" id="pop" role="dialog" aria-label="Sync with GitHub" hidden>
-<div class="top"><h2>Sync with GitHub</h2><button class="x" id="popx" aria-label="Close">&times;</button></div>
-<p>Ratings, favorites and checkmarks save on this device right away. “Send changes” puts them in a pull request for you to merge later.</p>
-<label>Repository<input type="text" id="gh-repo" placeholder="username/repo" autocapitalize="none" autocomplete="off"></label>
-<label>Access token<input type="password" id="gh-token" placeholder="Fine-grained token" autocomplete="off"></label>
-<label>CSV file in the repo<input type="text" id="gh-path" placeholder="games.csv" autocapitalize="none" autocomplete="off"></label>
-<div class="msg" id="msg" role="status"></div>
-<div class="btns"><button class="btn" id="send">Send changes</button><button class="btn alt" id="uncheck">Uncheck all</button></div>
-</div>
+    <button class="fab" id="fab" aria-expanded="false" aria-controls="pop">
+      Sync
+    </button>
+    <div
+      class="pop"
+      id="pop"
+      role="dialog"
+      aria-label="Sync with GitHub"
+      hidden
+    >
+      <div class="top">
+        <h2>Sync with GitHub</h2>
+        <button class="x" id="popx" aria-label="Close">&times;</button>
+      </div>
+      <p>
+        Ratings, favorites and checkmarks save on this device right away. “Send
+        changes” puts them in a pull request for you to merge later.
+      </p>
+      <form id="syncform" action="#" method="post">
+        <label
+          >Repository (username)<input
+            type="text"
+            id="gh-repo"
+            name="username"
+            placeholder="username/repo"
+            autocapitalize="none"
+            autocomplete="username"
+            spellcheck="false"
+        /></label>
+        <label
+          >Access token (password)<input
+            type="password"
+            id="gh-token"
+            name="password"
+            placeholder="Fine-grained token"
+            autocomplete="current-password"
+        /></label>
+        <label
+          >CSV file in the repo<input
+            type="text"
+            id="gh-path"
+            placeholder="games.csv"
+            autocapitalize="none"
+            autocomplete="off"
+        /></label>
+        <div class="msg" id="msg" role="status"></div>
+        <div class="btns">
+          <button class="btn" id="send" type="submit">Send changes</button
+          ><button class="btn alt" id="uncheck" type="button">
+            Uncheck all
+          </button>
+        </div>
+      </form>
+    </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script>
-(function(){
-var KEY='game-shelf-v1', BASE=['fast-paced','strategy','risk','luck'];
-var HDR=['Name','Players','Type','Time','Style','Mode','Teams','Difficulty','Age','Setup','Rating','Favorite','Last Played'];
-var SAMPLE=[
-['Uno','2 to 10','card','20','fast-paced, luck','competitive','no','light','6','1','','',''],
-['Catan','3 to 4','board','90','strategy, luck','competitive','no','medium','10','10','4','yes','2026-11-14'],
-['Risk','2 to 6','board','120','risk, strategy','competitive','no','heavy','10','10','','',''],
-['Exploding Kittens','2 to 5','card','15','fast-paced, luck','competitive','no','light','7','2','','',''],
-['Ticket to Ride','2 to 5','board','60','strategy','competitive','no','medium','8','5','','',''],
-['Skip-Bo','2 to 6','card','30','fast-paced','competitive','no','light','7','2','','',''],
-['Carcassonne','2 to 5','board','45','strategy','competitive','no','medium','8','5','','',''],
-['Sushi Go!','2 to 5','card','15','fast-paced, strategy','competitive','no','light','8','3','','',''],
-['Monopoly','2 to 8','board','120','risk, luck','competitive','no','medium','8','10','','',''],
-['Codenames','4 to 8','board','20','fast-paced, strategy','competitive','yes','medium','10','3','','',''],
-['Poker','2 to 9','card','60','risk, luck','competitive','no','medium','12','1','','',''],
-['Pandemic','2 to 4','board','60','strategy','coop','no','heavy','10','10','5','yes','2026-10-30']];
-function freshF(){return{players:'',format:'all',time:'any',styles:{},hide:false,q:'',mode:'all',teams:'all',diff:'all',age:'',setup:'any',fav:false}}
-var games=[], checked={}, tab='list', F=freshF();
-var $=function(i){return document.getElementById(i)};
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function key(n){return n.toLowerCase().trim()}
-function hue(n){var h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))%360;return h}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+      (function () {
+        var KEY = "game-shelf-v1",
+          BASE = ["fast-paced", "strategy", "risk", "luck"];
+        var HDR = [
+          "Name",
+          "Players",
+          "Type",
+          "Time",
+          "Style",
+          "Mode",
+          "Teams",
+          "Difficulty",
+          "Age",
+          "Setup",
+          "Rating",
+          "Favorite",
+          "Last Played",
+        ];
+        var SAMPLE = [
+          [
+            "Uno",
+            "2 to 10",
+            "card",
+            "20",
+            "fast-paced, luck",
+            "competitive",
+            "no",
+            "light",
+            "6",
+            "1",
+            "",
+            "",
+            "",
+          ],
+          [
+            "Catan",
+            "3 to 4",
+            "board",
+            "90",
+            "strategy, luck",
+            "competitive",
+            "no",
+            "medium",
+            "10",
+            "10",
+            "4",
+            "yes",
+            "2026-11-14",
+          ],
+          [
+            "Risk",
+            "2 to 6",
+            "board",
+            "120",
+            "risk, strategy",
+            "competitive",
+            "no",
+            "heavy",
+            "10",
+            "10",
+            "",
+            "",
+            "",
+          ],
+          [
+            "Exploding Kittens",
+            "2 to 5",
+            "card",
+            "15",
+            "fast-paced, luck",
+            "competitive",
+            "no",
+            "light",
+            "7",
+            "2",
+            "",
+            "",
+            "",
+          ],
+          [
+            "Ticket to Ride",
+            "2 to 5",
+            "board",
+            "60",
+            "strategy",
+            "competitive",
+            "no",
+            "medium",
+            "8",
+            "5",
+            "",
+            "",
+            "",
+          ],
+          [
+            "Skip-Bo",
+            "2 to 6",
+            "card",
+            "30",
+            "fast-paced",
+            "competitive",
+            "no",
+            "light",
+            "7",
+            "2",
+            "",
+            "",
+            "",
+          ],
+          [
+            "Carcassonne",
+            "2 to 5",
+            "board",
+            "45",
+            "strategy",
+            "competitive",
+            "no",
+            "medium",
+            "8",
+            "5",
+            "",
+            "",
+            "",
+          ],
+          [
+            "Sushi Go!",
+            "2 to 5",
+            "card",
+            "15",
+            "fast-paced, strategy",
+            "competitive",
+            "no",
+            "light",
+            "8",
+            "3",
+            "",
+            "",
+            "",
+          ],
+          [
+            "Monopoly",
+            "2 to 8",
+            "board",
+            "120",
+            "risk, luck",
+            "competitive",
+            "no",
+            "medium",
+            "8",
+            "10",
+            "",
+            "",
+            "",
+          ],
+          [
+            "Codenames",
+            "4 to 8",
+            "board",
+            "20",
+            "fast-paced, strategy",
+            "competitive",
+            "yes",
+            "medium",
+            "10",
+            "3",
+            "",
+            "",
+            "",
+          ],
+          [
+            "Poker",
+            "2 to 9",
+            "card",
+            "60",
+            "risk, luck",
+            "competitive",
+            "no",
+            "medium",
+            "12",
+            "1",
+            "",
+            "",
+            "",
+          ],
+          [
+            "Pandemic",
+            "2 to 4",
+            "board",
+            "60",
+            "strategy",
+            "coop",
+            "no",
+            "heavy",
+            "10",
+            "10",
+            "5",
+            "yes",
+            "2026-10-30",
+          ],
+        ];
+        function freshF() {
+          return {
+            players: "",
+            format: "all",
+            time: "any",
+            styles: {},
+            hide: false,
+            q: "",
+            mode: "all",
+            teams: "all",
+            diff: "all",
+            age: "",
+            setup: "any",
+            fav: false,
+          };
+        }
+        var games = [],
+          checked = {},
+          tab = "list",
+          F = freshF();
+        var $ = function (i) {
+          return document.getElementById(i);
+        };
+        function esc(s) {
+          return String(s).replace(/[&<>"]/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+          });
+        }
+        function key(n) {
+          return n.toLowerCase().trim();
+        }
+        function hue(n) {
+          var h = 0;
+          for (var i = 0; i < n.length; i++)
+            h = (h * 31 + n.charCodeAt(i)) % 360;
+          return h;
+        }
 
-/* storage */
-var pending={};
-function loadPending(){try{pending=JSON.parse(localStorage.getItem('gs-pending')||'{}')||{}}catch(e){pending={}}}
-function savePending(){try{localStorage.setItem('gs-pending',JSON.stringify(pending))}catch(e){}}
-function pendingCount(){return Object.keys(pending).length}
-function cfg(){try{return JSON.parse(localStorage.getItem('gs-gh')||'{}')}catch(e){return{}}}
-function setCfg(){var c={repo:$('gh-repo').value.trim(),token:$('gh-token').value.trim(),path:$('gh-path').value.trim()||'games.csv'};try{localStorage.setItem('gs-gh',JSON.stringify(c))}catch(e){}}
-function sampleGames(){return SAMPLE.map(function(r){var o={};HDR.forEach(function(h,i){o[h]=r[i]});return fromRow(o)})}
-function parseSheet(t){var wb=XLSX.read(t,{type:'string',raw:true});var a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:true});var H=(a[0]||[]).map(String);
-return{H:H,rows:a.slice(1).filter(function(r){return r.some(function(c){return c!==''})}).map(function(r){var o={};H.forEach(function(h,i){o[h]=r[i]==null?'':r[i]});return o})}}
-function toCSV(H,rows){var q=function(v){v=String(v==null?'':v);return/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};return[H].concat(rows.map(function(r){return H.map(function(h){return r[h]})})).map(function(r){return r.map(q).join(',')}).join('\n')+'\n'}
-function find(k){return games.filter(function(x){return key(x.name)===k})[0]}
-function applyOverrides(){Object.keys(pending).forEach(function(k){var g=find(k),o=pending[k];if(!g){delete pending[k];return}
-['chk','rating','fav'].forEach(function(f){if(f in o&&o[f]===g[f])delete o[f]});
-if(!Object.keys(o).length){delete pending[k];return}Object.keys(o).forEach(function(f){g[f]=o[f]})});
-checked={};games.forEach(function(g){if(g.chk)checked[key(g.name)]=1});savePending()}
-function edit(k,f,v){var g=find(k);if(!g)return;g[f]=v;(pending[k]=pending[k]||{})[f]=v;if(f==='chk'){if(v)checked[k]=1;else delete checked[k]}savePending();render();if(current&&key(current.name)===k)showPick(current)}
-async function loadGames(){try{var r=await fetch((cfg().path||'games.csv')+'?t='+Date.now());if(!r.ok)throw 0;games=parseSheet(await r.text()).rows.map(fromRow).filter(function(x){return x.name})}catch(e){games=sampleGames()}
-applyOverrides();render()}
-function mergeCSV(text){var s=parseSheet(text),H=s.H.slice();
-function col(re){for(var i=0;i<H.length;i++)if(re.test(H[i].toLowerCase().trim()))return H[i];return null}
-[['Checked',/^(checked|done)/],['Rating',/^(rating|stars?|score)/],['Favorite',/^fav/]].forEach(function(d){if(!col(d[1]))H.push(d[0])});
-var nc=col(/^(name|game|title)/),cc=col(/^(checked|done)/),rc=col(/^(rating|stars?|score)/),fc=col(/^fav/);
-s.rows.forEach(function(r){var o=pending[key(String(r[nc]))];if(!o)return;
-if('chk' in o)r[cc]=o.chk?'yes':'';if('rating' in o)r[rc]=o.rating==null?'':o.rating;if('fav' in o)r[fc]=o.fav?'yes':''});
-return toCSV(H,s.rows)}
-async function gh(path,method,body){var c=cfg();var r=await fetch('https://api.github.com/repos/'+c.repo+path,{method:method||'GET',headers:{Authorization:'Bearer '+c.token,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
-if(!r.ok){var t='';try{t=(await r.json()).message}catch(e){}throw new Error(r.status+(t?' '+t:''))}return r.status===204?null:r.json()}
-async function send(){var c=cfg();if(!c.repo||!c.token){say('Enter your repository and token first.',true);return}
-if(!pendingCount()){say('No changes to send.');return}
-var btn=$('send');btn.disabled=true;var B='app-updates';
-try{say('Checking the repository...');var repo=await gh(''),base=repo.default_branch;
-var prs=await gh('/pulls?state=open&head='+encodeURIComponent(c.repo.split('/')[0]+':'+B));
-var ex=null;try{ex=await gh('/git/ref/heads/'+B)}catch(e){}
-if(ex&&!prs.length){await gh('/git/refs/heads/'+B,'DELETE');ex=null}
-if(!ex){var b=await gh('/git/ref/heads/'+base);await gh('/git/refs','POST',{ref:'refs/heads/'+B,sha:b.object.sha})}
-say('Saving your changes...');var path=c.path||'games.csv';
-var f=await gh('/contents/'+path+'?ref='+B);
-var text=decodeURIComponent(escape(atob(f.content.replace(/\n/g,''))));
-await gh('/contents/'+path,'PUT',{message:'Update games from Game Shelf',content:btoa(unescape(encodeURIComponent(mergeCSV(text)))),sha:f.sha,branch:B});
-var url=prs.length?prs[0].html_url:(await gh('/pulls','POST',{title:'Game Shelf updates',head:B,base:base,body:'Ratings, favorites and checkmarks from the app.'})).html_url;
-$('msg').style.color='';$('msg').innerHTML='Sent. <a href="'+esc(url)+'" target="_blank" rel="noopener">Open the pull request</a>'}
-catch(e){say('Could not send: '+e.message,true)}
-btn.disabled=false}
+        /* storage */
+        var pending = {};
+        function loadPending() {
+          try {
+            pending =
+              JSON.parse(localStorage.getItem("gs-pending") || "{}") || {};
+          } catch (e) {
+            pending = {};
+          }
+        }
+        function savePending() {
+          try {
+            localStorage.setItem("gs-pending", JSON.stringify(pending));
+          } catch (e) {}
+        }
+        function pendingCount() {
+          return Object.keys(pending).length;
+        }
+        function cfg() {
+          try {
+            return JSON.parse(localStorage.getItem("gs-gh") || "{}");
+          } catch (e) {
+            return {};
+          }
+        }
+        function setCfg() {
+          var c = {
+            repo: $("gh-repo").value.trim(),
+            token: $("gh-token").value.trim(),
+            path: $("gh-path").value.trim() || "games.csv",
+          };
+          try {
+            localStorage.setItem("gs-gh", JSON.stringify(c));
+          } catch (e) {}
+        }
+        function sampleGames() {
+          return SAMPLE.map(function (r) {
+            var o = {};
+            HDR.forEach(function (h, i) {
+              o[h] = r[i];
+            });
+            return fromRow(o);
+          });
+        }
+        function parseSheet(t) {
+          var wb = XLSX.read(t, { type: "string", raw: true });
+          var a = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {
+            header: 1,
+            defval: "",
+            raw: true,
+          });
+          var H = (a[0] || []).map(String);
+          return {
+            H: H,
+            rows: a
+              .slice(1)
+              .filter(function (r) {
+                return r.some(function (c) {
+                  return c !== "";
+                });
+              })
+              .map(function (r) {
+                var o = {};
+                H.forEach(function (h, i) {
+                  o[h] = r[i] == null ? "" : r[i];
+                });
+                return o;
+              }),
+          };
+        }
+        function toCSV(H, rows) {
+          var q = function (v) {
+            v = String(v == null ? "" : v);
+            return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+          };
+          return (
+            [H]
+              .concat(
+                rows.map(function (r) {
+                  return H.map(function (h) {
+                    return r[h];
+                  });
+                }),
+              )
+              .map(function (r) {
+                return r.map(q).join(",");
+              })
+              .join("\n") + "\n"
+          );
+        }
+        function find(k) {
+          return games.filter(function (x) {
+            return key(x.name) === k;
+          })[0];
+        }
+        function applyOverrides() {
+          Object.keys(pending).forEach(function (k) {
+            var g = find(k),
+              o = pending[k];
+            if (!g) {
+              delete pending[k];
+              return;
+            }
+            ["chk", "rating", "fav"].forEach(function (f) {
+              if (f in o && o[f] === g[f]) delete o[f];
+            });
+            if (!Object.keys(o).length) {
+              delete pending[k];
+              return;
+            }
+            Object.keys(o).forEach(function (f) {
+              g[f] = o[f];
+            });
+          });
+          checked = {};
+          games.forEach(function (g) {
+            if (g.chk) checked[key(g.name)] = 1;
+          });
+          savePending();
+        }
+        function edit(k, f, v) {
+          var g = find(k);
+          if (!g) return;
+          g[f] = v;
+          (pending[k] = pending[k] || {})[f] = v;
+          if (f === "chk") {
+            if (v) checked[k] = 1;
+            else delete checked[k];
+          }
+          savePending();
+          render();
+          if (current && key(current.name) === k) showPick(current);
+        }
+        async function loadGames() {
+          try {
+            var r = await fetch(
+              (cfg().path || "games.csv") + "?t=" + Date.now(),
+            );
+            if (!r.ok) throw 0;
+            games = parseSheet(await r.text())
+              .rows.map(fromRow)
+              .filter(function (x) {
+                return x.name;
+              });
+          } catch (e) {
+            games = sampleGames();
+          }
+          applyOverrides();
+          render();
+        }
+        function mergeCSV(text) {
+          var s = parseSheet(text),
+            H = s.H.slice();
+          function col(re) {
+            for (var i = 0; i < H.length; i++)
+              if (re.test(H[i].toLowerCase().trim())) return H[i];
+            return null;
+          }
+          [
+            ["Checked", /^(checked|done)/],
+            ["Rating", /^(rating|stars?|score)/],
+            ["Favorite", /^fav/],
+          ].forEach(function (d) {
+            if (!col(d[1])) H.push(d[0]);
+          });
+          var nc = col(/^(name|game|title)/),
+            cc = col(/^(checked|done)/),
+            rc = col(/^(rating|stars?|score)/),
+            fc = col(/^fav/);
+          s.rows.forEach(function (r) {
+            var o = pending[key(String(r[nc]))];
+            if (!o) return;
+            if ("chk" in o) r[cc] = o.chk ? "yes" : "";
+            if ("rating" in o) r[rc] = o.rating == null ? "" : o.rating;
+            if ("fav" in o) r[fc] = o.fav ? "yes" : "";
+          });
+          return toCSV(H, s.rows);
+        }
+        async function gh(path, method, body) {
+          var c = cfg();
+          var r = await fetch("https://api.github.com/repos/" + c.repo + path, {
+            method: method || "GET",
+            headers: {
+              Authorization: "Bearer " + c.token,
+              Accept: "application/vnd.github+json",
+              "Content-Type": "application/json",
+            },
+            body: body ? JSON.stringify(body) : undefined,
+          });
+          if (!r.ok) {
+            var t = "";
+            try {
+              t = (await r.json()).message;
+            } catch (e) {}
+            throw new Error(r.status + (t ? " " + t : ""));
+          }
+          return r.status === 204 ? null : r.json();
+        }
+        async function send() {
+          var c = cfg();
+          if (!c.repo || !c.token) {
+            say("Enter your repository and token first.", true);
+            return;
+          }
+          if (!pendingCount()) {
+            say("No changes to send.");
+            return;
+          }
+          var btn = $("send");
+          btn.disabled = true;
+          var B = "app-updates";
+          try {
+            say("Checking the repository...");
+            var repo = await gh(""),
+              base = repo.default_branch;
+            var prs = await gh(
+              "/pulls?state=open&head=" +
+                encodeURIComponent(c.repo.split("/")[0] + ":" + B),
+            );
+            var ex = null;
+            try {
+              ex = await gh("/git/ref/heads/" + B);
+            } catch (e) {}
+            if (ex && !prs.length) {
+              await gh("/git/refs/heads/" + B, "DELETE");
+              ex = null;
+            }
+            if (!ex) {
+              var b = await gh("/git/ref/heads/" + base);
+              await gh("/git/refs", "POST", {
+                ref: "refs/heads/" + B,
+                sha: b.object.sha,
+              });
+            }
+            say("Saving your changes...");
+            var path = c.path || "games.csv";
+            var f = await gh("/contents/" + path + "?ref=" + B);
+            var text = decodeURIComponent(
+              escape(atob(f.content.replace(/\n/g, ""))),
+            );
+            await gh("/contents/" + path, "PUT", {
+              message: "Update games from Game Shelf",
+              content: btoa(unescape(encodeURIComponent(mergeCSV(text)))),
+              sha: f.sha,
+              branch: B,
+            });
+            var url = prs.length
+              ? prs[0].html_url
+              : (
+                  await gh("/pulls", "POST", {
+                    title: "Game Shelf updates",
+                    head: B,
+                    base: base,
+                    body: "Ratings, favorites and checkmarks from the app.",
+                  })
+                ).html_url;
+            $("msg").style.color = "";
+            $("msg").innerHTML =
+              'Sent. <a href="' +
+              esc(url) +
+              '" target="_blank" rel="noopener">Open the pull request</a>';
+          } catch (e) {
+            say("Could not send: " + e.message, true);
+          }
+          btn.disabled = false;
+        }
 
-/* parsing */
-function range(s,hours){s=String(s==null?'':s).replace(/[\u2013\u2014]/g,'-');var mul=(hours&&/h(ou)?r/i.test(s)&&!/min/i.test(s))?60:1,m;
-if(m=s.match(/(\d+(?:\.\d+)?)\s*(?:-|to)\s*(\d+(?:\.\d+)?)/))return[+m[1]*mul,+m[2]*mul];
-if(m=s.match(/(\d+)\s*\+/))return[+m[1]*mul,99];
-if(m=s.match(/\d+(?:\.\d+)?/))return[+m[0]*mul,+m[0]*mul];return null}
-function toDate(v){if(v===''||v==null)return null;var d=typeof v==='number'&&v>20000?new Date(Math.round((v-25569)*864e5)):new Date(v);return isNaN(d)?null:d.toISOString().slice(0,10)}
-function normStyle(t){t=t.toLowerCase().trim();if(!t)return'';
-if(/fast|quick|speed/.test(t))return'fast-paced';if(/strat/.test(t))return'strategy';if(/risk|gambl|bluff/.test(t))return'risk';if(/luck|chance|dice|random/.test(t))return'luck';return t}
-function fromRow(r){var k={},o={};Object.keys(r).forEach(function(h){k[h.toLowerCase().trim()]=r[h]});
-function pick(re){for(var h in k)if(re.test(h))return k[h];return''}
-o.name=String(pick(/^(name|game|title)/)).trim();
-o.players=range(pick(/player/));
-var f=String(pick(/^(type|format|kind|category)/)).toLowerCase();o.format=/card/.test(f)?'card':/board/.test(f)?'board':(f.trim()||'board');
-o.time=range(pick(/^(play ?)?(time|minutes|duration|length)/),true);
-var md=String(pick(/^(mode|coop|co-op)/)).toLowerCase().trim(),tm=String(pick(/^team/)).toLowerCase().trim();
-o.mode=/co-?op/.test(md)?'coop':/team/.test(md)?'teams':tm?(/^(n|f|solo|ind|0)/.test(tm)?'ffa':'teams'):md?'ffa':null;
-var df=String(pick(/^(difficulty|complexity|weight)/)).toLowerCase().trim();o.diff=!df?null:/light|easy|low|^1/.test(df)?'light':/heavy|hard|high|complex|^3/.test(df)?'heavy':'medium';
-var ag=String(pick(/^(min\w* )?ages?/)).match(/\d+/);o.age=ag?+ag[0]:null;
-var su=range(pick(/^setup/));o.setup=su?su[1]:null;
-var rt=parseFloat(pick(/^(rating|stars?|score)/));o.rating=isNaN(rt)?null:rt;
-o.fav=/^(y|t|1|x|\u2605|\u2665|fav)/i.test(String(pick(/^fav/)).trim());
-o.played=toDate(pick(/^(last ?played|played|date)/));
-o.chk=/^(y|t|1|x)/i.test(String(pick(/^(checked|done)/)).trim());
-var seen={};o.styles=String(pick(/style|genre|vibe|tag|feel/)).split(/[,;\/|]/).map(normStyle).filter(function(x){if(!x||seen[x])return false;seen[x]=1;return true});
-return o}
-function setGames(rows){var g=rows.map(fromRow).filter(function(x){return x.name});
-if(!g.length){say('No games found. Check that row 1 has headers like Name, Players, Type, Time, Style.',true);return}
-games=g;save();render();say('Loaded '+g.length+' games.')}
-function say(t,bad){var m=$('msg');m.textContent=t;m.style.color=bad?'#c0392b':''}
+        /* parsing */
+        function range(s, hours) {
+          s = String(s == null ? "" : s).replace(/[\u2013\u2014]/g, "-");
+          var mul = hours && /h(ou)?r/i.test(s) && !/min/i.test(s) ? 60 : 1,
+            m;
+          if ((m = s.match(/(\d+(?:\.\d+)?)\s*(?:-|to)\s*(\d+(?:\.\d+)?)/)))
+            return [+m[1] * mul, +m[2] * mul];
+          if ((m = s.match(/(\d+)\s*\+/))) return [+m[1] * mul, 99];
+          if ((m = s.match(/\d+(?:\.\d+)?/))) return [+m[0] * mul, +m[0] * mul];
+          return null;
+        }
+        function toDate(v) {
+          if (v === "" || v == null) return null;
+          var d =
+            typeof v === "number" && v > 20000
+              ? new Date(Math.round((v - 25569) * 864e5))
+              : new Date(v);
+          return isNaN(d) ? null : d.toISOString().slice(0, 10);
+        }
+        function normStyle(t) {
+          t = t.toLowerCase().trim();
+          if (!t) return "";
+          if (/fast|quick|speed/.test(t)) return "fast-paced";
+          if (/strat/.test(t)) return "strategy";
+          if (/risk|gambl|bluff/.test(t)) return "risk";
+          if (/luck|chance|dice|random/.test(t)) return "luck";
+          return t;
+        }
+        function fromRow(r) {
+          var k = {},
+            o = {};
+          Object.keys(r).forEach(function (h) {
+            k[h.toLowerCase().trim()] = r[h];
+          });
+          function pick(re) {
+            for (var h in k) if (re.test(h)) return k[h];
+            return "";
+          }
+          o.name = String(pick(/^(name|game|title)/)).trim();
+          o.players = range(pick(/player/));
+          var f = String(pick(/^(type|format|kind|category)/)).toLowerCase();
+          o.format = /card/.test(f)
+            ? "card"
+            : /board/.test(f)
+              ? "board"
+              : f.trim() || "board";
+          o.time = range(
+            pick(/^(play ?)?(time|minutes|duration|length)/),
+            true,
+          );
+          var md = String(pick(/^(mode|coop|co-op)/))
+              .toLowerCase()
+              .trim(),
+            tm = String(pick(/^team/)).toLowerCase().trim();
+          o.mode = /co-?op/.test(md)
+            ? "coop"
+            : /team/.test(md)
+              ? "teams"
+              : tm
+                ? /^(n|f|solo|ind|0)/.test(tm)
+                  ? "ffa"
+                  : "teams"
+                : md
+                  ? "ffa"
+                  : null;
+          var df = String(pick(/^(difficulty|complexity|weight)/))
+            .toLowerCase()
+            .trim();
+          o.diff = !df
+            ? null
+            : /light|easy|low|^1/.test(df)
+              ? "light"
+              : /heavy|hard|high|complex|^3/.test(df)
+                ? "heavy"
+                : "medium";
+          var ag = String(pick(/^(min\w* )?ages?/)).match(/\d+/);
+          o.age = ag ? +ag[0] : null;
+          var su = range(pick(/^setup/));
+          o.setup = su ? su[1] : null;
+          var rt = parseFloat(pick(/^(rating|stars?|score)/));
+          o.rating = isNaN(rt) ? null : rt;
+          o.fav = /^(y|t|1|x|\u2605|\u2665|fav)/i.test(
+            String(pick(/^fav/)).trim(),
+          );
+          o.played = toDate(pick(/^(last ?played|played|date)/));
+          o.chk = /^(y|t|1|x)/i.test(String(pick(/^(checked|done)/)).trim());
+          var seen = {};
+          o.styles = String(pick(/style|genre|vibe|tag|feel/))
+            .split(/[,;\/|]/)
+            .map(normStyle)
+            .filter(function (x) {
+              if (!x || seen[x]) return false;
+              seen[x] = 1;
+              return true;
+            });
+          return o;
+        }
+        function setGames(rows) {
+          var g = rows.map(fromRow).filter(function (x) {
+            return x.name;
+          });
+          if (!g.length) {
+            say(
+              "No games found. Check that row 1 has headers like Name, Players, Type, Time, Style.",
+              true,
+            );
+            return;
+          }
+          games = g;
+          save();
+          render();
+          say("Loaded " + g.length + " games.");
+        }
+        function say(t, bad) {
+          var m = $("msg");
+          m.textContent = t;
+          m.style.color = bad ? "#c0392b" : "";
+        }
 
-/* filtering */
-function match(g){var n=+F.players;
-if(F.q&&g.name.toLowerCase().indexOf(F.q.toLowerCase().trim())<0)return false;
-if(n&&g.players&&!(g.players[0]<=n&&n<=g.players[1]))return false;
-if(F.format!=='all'&&g.format!==F.format)return false;
-if(F.time!=='any'&&g.time&&g.time[0]>+F.time)return false;
-var sel=Object.keys(F.styles).filter(function(s){return F.styles[s]});
-if(sel.length&&!sel.some(function(s){return g.styles.indexOf(s)>-1}))return false;
-if(F.mode!=='all'&&g.mode!==F.mode)return false;
-if(F.diff!=='all'&&g.diff!==F.diff)return false;
-if(+F.age&&g.age&&g.age>+F.age)return false;
-if(F.setup!=='any'&&g.setup&&g.setup>+F.setup)return false;
-if(F.fav&&!g.fav)return false;
-if(F.hide&&checked[key(g.name)])return false;return true}
-function filtered(){return games.filter(match)}
-function nActive(){var n=0;if(F.players)n++;if(F.age)n++;if(F.fav)n++;if(F.hide)n++;['format','mode','diff'].forEach(function(k){if(F[k]!=='all')n++});if(F.time!=='any')n++;if(F.setup!=='any')n++;return n+Object.keys(F.styles).filter(function(s){return F.styles[s]}).length}
-function meta(g){var p=[];
-if(g.players)p.push(g.players[0]===g.players[1]?g.players[0]+' players':g.players[0]+(g.players[1]>=99?'+':'\u2013'+g.players[1])+' players');
-if(g.time)p.push(g.time[0]===g.time[1]?g.time[0]+' min':g.time[0]+'\u2013'+g.time[1]+' min');
-if(g.mode)p.push({coop:'co-op',teams:'teams',ffa:'FFA'}[g.mode]);
-if(g.diff)p.push(g.diff);
-if(g.played)p.push('played '+new Date(g.played+'T00:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}));
-return p.concat(g.styles)}
-function pills(g){return meta(g).map(function(x){return'<span class="pill">'+esc(x)+'</span>'}).join('')}
-function stars(g){var r=g.rating,k=esc(key(g.name)),s='\u2605\u2605\u2605\u2605\u2605';if(r==null)return'<span class="stars none" data-r="'+k+'" role="img" aria-label="Not rated">'+s+'</span>';return'<span class="stars" data-r="'+k+'" style="--p:'+Math.max(0,Math.min(5,r))*20+'%" role="img" aria-label="Rated '+r+' out of 5">'+s+'</span>'}
-function star(g){return'<button class="star'+(g.fav?'':' off')+'" data-fav="'+esc(key(g.name))+'" aria-pressed="'+!!g.fav+'" aria-label="Favorite">\u2605</button>'}
+        /* filtering */
+        function match(g) {
+          var n = +F.players;
+          if (F.q && g.name.toLowerCase().indexOf(F.q.toLowerCase().trim()) < 0)
+            return false;
+          if (n && g.players && !(g.players[0] <= n && n <= g.players[1]))
+            return false;
+          if (F.format !== "all" && g.format !== F.format) return false;
+          if (F.time !== "any" && g.time && g.time[0] > +F.time) return false;
+          var sel = Object.keys(F.styles).filter(function (s) {
+            return F.styles[s];
+          });
+          if (
+            sel.length &&
+            !sel.some(function (s) {
+              return g.styles.indexOf(s) > -1;
+            })
+          )
+            return false;
+          if (F.mode !== "all" && g.mode !== F.mode) return false;
+          if (F.diff !== "all" && g.diff !== F.diff) return false;
+          if (+F.age && g.age && g.age > +F.age) return false;
+          if (F.setup !== "any" && g.setup && g.setup > +F.setup) return false;
+          if (F.fav && !g.fav) return false;
+          if (F.hide && checked[key(g.name)]) return false;
+          return true;
+        }
+        function filtered() {
+          return games.filter(match);
+        }
+        function nActive() {
+          var n = 0;
+          if (F.players) n++;
+          if (F.age) n++;
+          if (F.fav) n++;
+          if (F.hide) n++;
+          ["format", "mode", "diff"].forEach(function (k) {
+            if (F[k] !== "all") n++;
+          });
+          if (F.time !== "any") n++;
+          if (F.setup !== "any") n++;
+          return (
+            n +
+            Object.keys(F.styles).filter(function (s) {
+              return F.styles[s];
+            }).length
+          );
+        }
+        function meta(g) {
+          var p = [];
+          if (g.players)
+            p.push(
+              g.players[0] === g.players[1]
+                ? g.players[0] + " players"
+                : g.players[0] +
+                    (g.players[1] >= 99 ? "+" : "\u2013" + g.players[1]) +
+                    " players",
+            );
+          if (g.time)
+            p.push(
+              g.time[0] === g.time[1]
+                ? g.time[0] + " min"
+                : g.time[0] + "\u2013" + g.time[1] + " min",
+            );
+          if (g.mode)
+            p.push({ coop: "co-op", teams: "teams", ffa: "FFA" }[g.mode]);
+          if (g.diff) p.push(g.diff);
+          if (g.played)
+            p.push(
+              "played " +
+                new Date(g.played + "T00:00:00").toLocaleDateString(undefined, {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                }),
+            );
+          return p.concat(g.styles);
+        }
+        function pills(g) {
+          return meta(g)
+            .map(function (x) {
+              return '<span class="pill">' + esc(x) + "</span>";
+            })
+            .join("");
+        }
+        function stars(g) {
+          var r = g.rating,
+            k = esc(key(g.name)),
+            s = "\u2605\u2605\u2605\u2605\u2605";
+          if (r == null)
+            return (
+              '<span class="stars none" data-r="' +
+              k +
+              '" role="img" aria-label="Not rated">' +
+              s +
+              "</span>"
+            );
+          return (
+            '<span class="stars" data-r="' +
+            k +
+            '" style="--p:' +
+            Math.max(0, Math.min(5, r)) * 20 +
+            '%" role="img" aria-label="Rated ' +
+            r +
+            ' out of 5">' +
+            s +
+            "</span>"
+          );
+        }
+        function star(g) {
+          return (
+            '<button class="star' +
+            (g.fav ? "" : " off") +
+            '" data-fav="' +
+            esc(key(g.name)) +
+            '" aria-pressed="' +
+            !!g.fav +
+            '" aria-label="Favorite">\u2605</button>'
+          );
+        }
 
-/* render */
-function renderStyles(){var all=BASE.slice();games.forEach(function(g){g.styles.forEach(function(s){if(all.indexOf(s)<0)all.push(s)})});
-$('styles').innerHTML='<span>Style</span>'+all.map(function(s){return'<button class="chip" data-s="'+esc(s)+'" aria-pressed="'+!!F.styles[s]+'">'+esc(s)+'</button>'}).join('')}
-function render(){
-var done=games.filter(function(g){return checked[key(g.name)]}).length;
-$('count').textContent=done+' of '+games.length+' checked';
-$('barfill').style.width=(games.length?done/games.length*100:0)+'%';
-var np=pendingCount();$('fab').textContent=$('pop').hidden?'Sync'+(np?' ('+np+')':''):'Close';$('send').textContent='Send changes'+(np?' ('+np+')':'');var na=nActive();$('ftoggle').textContent='Filters'+(na?' ('+na+')':'');
-renderStyles();
-var l=filtered();
-$('list').innerHTML=l.length?l.map(function(g){var c=!!checked[key(g.name)],id='c'+games.indexOf(g);
-return'<li class="g'+(c?' done':'')+'" style="--h:'+hue(g.name)+'"><input type="checkbox" id="'+id+'" data-k="'+esc(key(g.name))+'"'+(c?' checked':'')+' aria-label="Check off '+esc(g.name)+'"><div class="gb"><div class="nm"><label for="'+id+'" class="n">'+esc(g.name)+'</label>'+stars(g)+'</div><div class="meta">'+pills(g)+'</div></div>'+star(g)+'</li>'}).join(''):'<li class="empty">'+(games.length?'No games match. Try clearing a filter.':'No games yet. Add a games.csv file to your repository.')+'</li>';
-$('poolinfo').textContent=l.length+' game'+(l.length===1?'':'s')+' in the pool';
-}
+        /* render */
+        function renderStyles() {
+          var all = BASE.slice();
+          games.forEach(function (g) {
+            g.styles.forEach(function (s) {
+              if (all.indexOf(s) < 0) all.push(s);
+            });
+          });
+          $("styles").innerHTML =
+            "<span>Style</span>" +
+            all
+              .map(function (s) {
+                return (
+                  '<button class="chip" data-s="' +
+                  esc(s) +
+                  '" aria-pressed="' +
+                  !!F.styles[s] +
+                  '">' +
+                  esc(s) +
+                  "</button>"
+                );
+              })
+              .join("");
+        }
+        function render() {
+          var done = games.filter(function (g) {
+            return checked[key(g.name)];
+          }).length;
+          $("count").textContent = done + " of " + games.length + " checked";
+          $("barfill").style.width =
+            (games.length ? (done / games.length) * 100 : 0) + "%";
+          var np = pendingCount();
+          $("fab").textContent = $("pop").hidden
+            ? "Sync" + (np ? " (" + np + ")" : "")
+            : "Close";
+          $("send").textContent = "Send changes" + (np ? " (" + np + ")" : "");
+          var na = nActive();
+          $("ftoggle").textContent = "Filters" + (na ? " (" + na + ")" : "");
+          renderStyles();
+          var l = filtered();
+          $("list").innerHTML = l.length
+            ? l
+                .map(function (g) {
+                  var c = !!checked[key(g.name)],
+                    id = "c" + games.indexOf(g);
+                  return (
+                    '<li class="g' +
+                    (c ? " done" : "") +
+                    '" style="--h:' +
+                    hue(g.name) +
+                    '"><input type="checkbox" id="' +
+                    id +
+                    '" data-k="' +
+                    esc(key(g.name)) +
+                    '"' +
+                    (c ? " checked" : "") +
+                    ' aria-label="Check off ' +
+                    esc(g.name) +
+                    '"><div class="gb"><div class="nm"><label for="' +
+                    id +
+                    '" class="n">' +
+                    esc(g.name) +
+                    "</label>" +
+                    stars(g) +
+                    '</div><div class="meta">' +
+                    pills(g) +
+                    "</div></div>" +
+                    star(g) +
+                    "</li>"
+                  );
+                })
+                .join("")
+            : '<li class="empty">' +
+              (games.length
+                ? "No games match. Try clearing a filter."
+                : "No games yet. Add a games.csv file to your repository.") +
+              "</li>";
+          $("poolinfo").textContent =
+            l.length + " game" + (l.length === 1 ? "" : "s") + " in the pool";
+        }
 
-/* random */
-var current=null,timer=null;
-function showPick(g,rolling){var p=$('pick');p.className='pick'+(rolling?' rolling':'');
-if(!g){p.innerHTML='<div class="big">Ready when you are</div><div>Set any filters, then pick.</div>';return}
-p.innerHTML='<div class="big">'+esc(g.name)+(g.fav?' <span class="star">\u2605</span>':'')+'</div>'+stars(g)+'<div class="meta" style="justify-content:center">'+pills(g)+'</div>'+(rolling?'':'<button class="btn" data-act="check" style="margin-top:8px">Check it off</button>')}
-function roll(){var pool=filtered();clearInterval(timer);
-if(!pool.length){current=null;var p=$('pick');p.className='pick';p.innerHTML='<div class="big">Nothing fits</div><div>No games match these filters. Loosen one and try again.</div>';return}
-var final=pool[Math.floor(Math.random()*pool.length)];current=final;
-if(pool.length===1||window.matchMedia('(prefers-reduced-motion:reduce)').matches){showPick(final);return}
-var i=0;timer=setInterval(function(){i++;if(i>=12){clearInterval(timer);showPick(final)}else showPick(pool[Math.floor(Math.random()*pool.length)],true)},70)}
+        /* random */
+        var current = null,
+          timer = null;
+        function showPick(g, rolling) {
+          var p = $("pick");
+          p.className = "pick" + (rolling ? " rolling" : "");
+          if (!g) {
+            p.innerHTML =
+              '<div class="big">Ready when you are</div><div>Set any filters, then pick.</div>';
+            return;
+          }
+          p.innerHTML =
+            '<div class="big">' +
+            esc(g.name) +
+            (g.fav ? ' <span class="star">\u2605</span>' : "") +
+            "</div>" +
+            stars(g) +
+            '<div class="meta" style="justify-content:center">' +
+            pills(g) +
+            "</div>" +
+            (rolling
+              ? ""
+              : '<button class="btn" data-act="check" style="margin-top:8px">Check it off</button>');
+        }
+        function roll() {
+          var pool = filtered();
+          clearInterval(timer);
+          if (!pool.length) {
+            current = null;
+            var p = $("pick");
+            p.className = "pick";
+            p.innerHTML =
+              '<div class="big">Nothing fits</div><div>No games match these filters. Loosen one and try again.</div>';
+            return;
+          }
+          var final = pool[Math.floor(Math.random() * pool.length)];
+          current = final;
+          if (
+            pool.length === 1 ||
+            window.matchMedia("(prefers-reduced-motion:reduce)").matches
+          ) {
+            showPick(final);
+            return;
+          }
+          var i = 0;
+          timer = setInterval(function () {
+            i++;
+            if (i >= 12) {
+              clearInterval(timer);
+              showPick(final);
+            } else
+              showPick(pool[Math.floor(Math.random() * pool.length)], true);
+          }, 70);
+        }
 
-/* events */
-function setTab(t){tab=t;$('t-list').setAttribute('aria-selected',t==='list');$('t-rand').setAttribute('aria-selected',t==='rand');$('v-list').hidden=t!=='list';$('v-rand').hidden=t!=='rand'}
-$('t-list').onclick=function(){setTab('list')};$('t-rand').onclick=function(){setTab('rand')};
-$('ftoggle').onclick=function(){var h=$('fpanel').hidden;$('fpanel').hidden=!h;$('ftoggle').setAttribute('aria-expanded',h)};
-[['f-q','q'],['f-players','players'],['f-age','age'],['f-format','format'],['f-time','time'],['f-mode','mode'],['f-diff','diff'],['f-setup','setup']].forEach(function(p){$(p[0]).addEventListener('input',function(e){F[p[1]]=e.target.value;render()})});
-$('f-hide').onchange=function(e){F.hide=e.target.checked;render()};
-$('f-fav').onchange=function(e){F.fav=e.target.checked;render()};
-$('styles').onclick=function(e){var s=e.target.getAttribute&&e.target.getAttribute('data-s');if(s){F.styles[s]=!F.styles[s];render()}};
-$('clear').onclick=function(){F=freshF();['f-q','f-players','f-age'].forEach(function(i){$(i).value=''});['f-format','f-mode','f-diff'].forEach(function(i){$(i).value='all'});$('f-time').value='any';$('f-setup').value='any';$('f-hide').checked=false;$('f-fav').checked=false;render()};
-$('list').addEventListener('change',function(e){var k=e.target.getAttribute('data-k');if(k!==null)edit(k,'chk',e.target.checked)});
-$('roll').onclick=roll;
-$('pick').addEventListener('click',function(e){if(e.target.getAttribute('data-act')==='check'&&current){edit(key(current.name),'chk',true);e.target.textContent='Checked off';e.target.disabled=true}});
-document.addEventListener('click',function(e){var t=e.target.closest?e.target:e.target.parentNode;var s=t.closest('.stars[data-r]');
-if(s){var k=s.getAttribute('data-r'),g=find(k),b=s.getBoundingClientRect(),v=Math.max(1,Math.min(5,Math.ceil((e.clientX-b.left)/b.width*5)));edit(k,'rating',g&&g.rating===v?null:v);return}
-var f=t.closest('[data-fav]');if(f){var k2=f.getAttribute('data-fav'),g2=find(k2);edit(k2,'fav',!(g2&&g2.fav))}});
-function setPop(o){$('pop').hidden=!o;$('fab').setAttribute('aria-expanded',o);render()}
-$('fab').onclick=function(){setPop($('pop').hidden)};$('popx').onclick=function(){setPop(false)};
-document.addEventListener('keydown',function(e){if(e.key==='Escape')setPop(false)});
-['gh-repo','gh-token','gh-path'].forEach(function(i){$(i).addEventListener('input',setCfg)});
-$('send').onclick=send;
-$('uncheck').onclick=function(){games.forEach(function(g){if(checked[key(g.name)])edit(key(g.name),'chk',false)});say('All games unchecked.')};
-var c0=cfg();$('gh-repo').value=c0.repo||'';$('gh-token').value=c0.token||'';$('gh-path').value=c0.path||'games.csv';
-loadPending();render();showPick(null);loadGames();
-})();
-</script>
-</body>
+        /* events */
+        function setTab(t) {
+          tab = t;
+          $("t-list").setAttribute("aria-selected", t === "list");
+          $("t-rand").setAttribute("aria-selected", t === "rand");
+          $("v-list").hidden = t !== "list";
+          $("v-rand").hidden = t !== "rand";
+        }
+        $("t-list").onclick = function () {
+          setTab("list");
+        };
+        $("t-rand").onclick = function () {
+          setTab("rand");
+        };
+        $("ftoggle").onclick = function () {
+          var h = $("fpanel").hidden;
+          $("fpanel").hidden = !h;
+          $("ftoggle").setAttribute("aria-expanded", h);
+        };
+        [
+          ["f-q", "q"],
+          ["f-players", "players"],
+          ["f-age", "age"],
+          ["f-format", "format"],
+          ["f-time", "time"],
+          ["f-mode", "mode"],
+          ["f-diff", "diff"],
+          ["f-setup", "setup"],
+        ].forEach(function (p) {
+          $(p[0]).addEventListener("input", function (e) {
+            F[p[1]] = e.target.value;
+            render();
+          });
+        });
+        $("f-hide").onchange = function (e) {
+          F.hide = e.target.checked;
+          render();
+        };
+        $("f-fav").onchange = function (e) {
+          F.fav = e.target.checked;
+          render();
+        };
+        $("styles").onclick = function (e) {
+          var s = e.target.getAttribute && e.target.getAttribute("data-s");
+          if (s) {
+            F.styles[s] = !F.styles[s];
+            render();
+          }
+        };
+        $("clear").onclick = function () {
+          F = freshF();
+          ["f-q", "f-players", "f-age"].forEach(function (i) {
+            $(i).value = "";
+          });
+          ["f-format", "f-mode", "f-diff"].forEach(function (i) {
+            $(i).value = "all";
+          });
+          $("f-time").value = "any";
+          $("f-setup").value = "any";
+          $("f-hide").checked = false;
+          $("f-fav").checked = false;
+          render();
+        };
+        $("list").addEventListener("change", function (e) {
+          var k = e.target.getAttribute("data-k");
+          if (k !== null) edit(k, "chk", e.target.checked);
+        });
+        $("roll").onclick = roll;
+        $("pick").addEventListener("click", function (e) {
+          if (e.target.getAttribute("data-act") === "check" && current) {
+            edit(key(current.name), "chk", true);
+            e.target.textContent = "Checked off";
+            e.target.disabled = true;
+          }
+        });
+        document.addEventListener("click", function (e) {
+          var t = e.target.closest ? e.target : e.target.parentNode;
+          var s = t.closest(".stars[data-r]");
+          if (s) {
+            var k = s.getAttribute("data-r"),
+              g = find(k),
+              b = s.getBoundingClientRect(),
+              v = Math.max(
+                1,
+                Math.min(5, Math.ceil(((e.clientX - b.left) / b.width) * 5)),
+              );
+            edit(k, "rating", g && g.rating === v ? null : v);
+            return;
+          }
+          var f = t.closest("[data-fav]");
+          if (f) {
+            var k2 = f.getAttribute("data-fav"),
+              g2 = find(k2);
+            edit(k2, "fav", !(g2 && g2.fav));
+          }
+        });
+        function setPop(o) {
+          $("pop").hidden = !o;
+          $("fab").setAttribute("aria-expanded", o);
+          render();
+        }
+        $("fab").onclick = function () {
+          setPop($("pop").hidden);
+        };
+        $("popx").onclick = function () {
+          setPop(false);
+        };
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") setPop(false);
+        });
+        ["gh-repo", "gh-token", "gh-path"].forEach(function (i) {
+          $(i).addEventListener("input", setCfg);
+        });
+        $("syncform").addEventListener("submit", function (e) {
+          e.preventDefault();
+          setCfg();
+          send();
+        });
+        $("uncheck").onclick = function () {
+          games.forEach(function (g) {
+            if (checked[key(g.name)]) edit(key(g.name), "chk", false);
+          });
+          say("All games unchecked.");
+        };
+        var c0 = cfg();
+        $("gh-repo").value = c0.repo || "";
+        $("gh-token").value = c0.token || "";
+        $("gh-path").value = c0.path || "games.csv";
+        loadPending();
+        render();
+        showPick(null);
+        loadGames();
+      })();
+    </script>
+  </body>
 </html>
