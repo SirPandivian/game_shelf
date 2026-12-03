@@ -2,7 +2,7 @@ Name,Players,Type,Time,Style,Mode,Difficulty,Age,Setup,Rating,Favorite,Last Play
 Uno,2 to 10,card,20,"fast-paced, luck",FFA,light,6,1,,,,
 Catan,3 to 4,board,90,"strategy, luck",FFA,medium,10,10,4,yes,2026-11-14,yes
 Risk,2 to 6,board,120,"risk, strategy",FFA,heavy,10,10,,,,
-Exploding Kittens,2 to 5,card,15,"fast-paced, luck",FFA,light,7,2,,,,
+Exploding Kittens,2 to 5,card,15,"fast-paced, luck",FFA,light,7,2,4,yes,,yes
 Ticket to Ride,2 to 5,board,60,strategy,FFA,medium,8,5,,,,
 Skip-Bo,2 to 6,card,30,fast-paced,FFA,light,7,2,,,,
 Carcassonne,2 to 5,board,45,strategy,FFA,medium,8,5,,,,
