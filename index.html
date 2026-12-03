@@ -868,7 +868,37 @@
         display: flex;
         gap: 8px;
         margin-top: 12px;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
+        align-items: center;
+      }
+      .sheet .btns .btn {
+        padding: 12px 18px;
+        white-space: nowrap;
+        flex: 0 0 auto;
+      }
+      #e-del {
+        padding: 12px 14px !important;
+      }
+      @media (max-width: 420px) {
+        .sheet .btns {
+          gap: 6px;
+        }
+        .sheet .btns .btn {
+          padding: 12px 14px;
+          font-size: 0.95rem;
+        }
+        #e-del {
+          padding: 12px 10px !important;
+        }
+      }
+      @media (max-width: 340px) {
+        .sheet .btns .btn {
+          padding: 12px 10px;
+          font-size: 0.9rem;
+        }
+        #e-del {
+          padding: 12px 8px !important;
+        }
       }
     </style>
   </head>
@@ -1149,7 +1179,7 @@
             hidden
             style="margin-left: auto; color: #c0392b; border-color: #c0392b"
           >
-            Delete game
+            Delete
           </button>
         </div>
       </form>
@@ -2469,7 +2499,7 @@
           clearTimeout(delTimer);
           var b = $("e-del");
           b.removeAttribute("data-arm");
-          b.textContent = "Delete game";
+          b.textContent = "Delete";
         }
         function deleteGame(k) {
           var g = find(k);
@@ -2492,7 +2522,7 @@
           if (!k) return;
           if (!this.getAttribute("data-arm")) {
             this.setAttribute("data-arm", "1");
-            this.textContent = "Tap again to delete";
+            this.textContent = "Confirm?";
             clearTimeout(delTimer);
             delTimer = setTimeout(resetDel, 4000);
             return;
