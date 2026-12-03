@@ -593,6 +593,83 @@
       .msg a {
         color: var(--ink);
       }
+      .scrim {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 29;
+      }
+      .sheet {
+        position: fixed;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: 0;
+        width: min(560px, 100%);
+        max-height: 92%;
+        overflow-y: auto;
+        z-index: 30;
+        background: var(--surface);
+        border-radius: 18px 18px 0 0;
+        padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+        box-shadow: 0 -6px 30px rgba(0, 0, 0, 0.4);
+      }
+      .sheet h2 {
+        font:
+          800 1.2rem "Bricolage Grotesque",
+          sans-serif;
+        margin: 0;
+      }
+      .sheet .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+      }
+      .sheet .x {
+        background: none;
+        border: 0;
+        font-size: 1.6rem;
+        line-height: 1;
+        color: var(--muted);
+        cursor: pointer;
+        padding: 4px 8px;
+      }
+      .sheet label {
+        display: block;
+        font-size: 0.8rem;
+        color: var(--muted);
+        margin-top: 10px;
+      }
+      .sheet input,
+      .sheet select {
+        margin-top: 3px;
+      }
+      .sheet input[type="text"] {
+        font: inherit;
+        font-size: 16px;
+        color: var(--ink);
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 12px;
+        width: 100%;
+      }
+      .sheet input:disabled {
+        opacity: 0.6;
+      }
+      .sheet .two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .sheet .styles {
+        margin-top: 6px;
+      }
+      .sheet .btns {
+        display: flex;
+        gap: 8px;
+        margin-top: 14px;
+      }
     </style>
   </head>
   <body>
@@ -704,7 +781,12 @@
         </div>
       </div>
 
-      <section id="v-list"><ul id="list" class="cab"></ul></section>
+      <section id="v-list">
+        <ul id="list" class="cab"></ul>
+        <button class="btn full alt" id="editbtn" style="margin-top: 14px">
+          Add or edit a game
+        </button>
+      </section>
 
       <section id="v-rand" hidden>
         <div class="pick" id="pick" aria-live="polite"></div>
@@ -713,6 +795,98 @@
       </section>
     </div>
 
+    <div class="scrim" id="scrim" hidden></div>
+    <div
+      class="sheet"
+      id="sheet"
+      role="dialog"
+      aria-label="Add or edit a game"
+      hidden
+    >
+      <div class="top">
+        <h2>Add or edit a game</h2>
+        <button class="x" id="sheetx" aria-label="Close">&times;</button>
+      </div>
+      <form id="editform">
+        <label>Game<select id="e-pick"></select></label>
+        <label>Name<input type="text" id="e-name" autocomplete="off" /></label>
+        <div class="two">
+          <label
+            >Players, fewest<input
+              type="number"
+              id="e-pmin"
+              min="1"
+              inputmode="numeric" /></label
+          ><label
+            >Players, most<input
+              type="number"
+              id="e-pmax"
+              min="1"
+              inputmode="numeric"
+          /></label>
+        </div>
+        <div class="two">
+          <label
+            >Time in minutes<input
+              type="number"
+              id="e-tmin"
+              min="1"
+              inputmode="numeric" /></label
+          ><label
+            >Longest time (optional)<input
+              type="number"
+              id="e-tmax"
+              min="1"
+              inputmode="numeric"
+          /></label>
+        </div>
+        <div class="two">
+          <label
+            >Card or board<select id="e-type">
+              <option value="board">Board</option>
+              <option value="card">Card</option>
+            </select></label
+          ><label
+            >How you play<select id="e-mode">
+              <option value="">Not set</option>
+              <option value="Co-op">Co-op</option>
+              <option value="Teams">Teams</option>
+              <option value="FFA">FFA</option>
+            </select></label
+          >
+        </div>
+        <div class="two">
+          <label
+            >Difficulty<select id="e-diff">
+              <option value="">Not set</option>
+              <option value="light">Light</option>
+              <option value="medium">Medium</option>
+              <option value="heavy">Heavy</option>
+            </select></label
+          ><label
+            >Youngest age<input
+              type="number"
+              id="e-age"
+              min="1"
+              inputmode="numeric"
+          /></label>
+        </div>
+        <label
+          >Setup time in minutes<input
+            type="number"
+            id="e-setup"
+            min="0"
+            inputmode="numeric"
+        /></label>
+        <label>Style</label>
+        <div class="styles" id="e-styles"></div>
+        <div class="msg" id="e-msg" role="status"></div>
+        <div class="btns">
+          <button class="btn" type="submit">Save game</button
+          ><button class="btn alt" type="button" id="sheetc">Cancel</button>
+        </div>
+      </form>
+    </div>
     <button class="fab" id="fab" aria-expanded="false" aria-controls="pop">
       Sync
     </button>
@@ -1094,13 +1268,57 @@
             return key(x.name) === k;
           })[0];
         }
+        function applyRow(g, row) {
+          var m = Object.assign({}, g.raw || {}, row),
+            p = fromRow(m);
+          [
+            "players",
+            "format",
+            "time",
+            "mode",
+            "diff",
+            "age",
+            "setup",
+            "styles",
+          ].forEach(function (f) {
+            g[f] = p[f];
+          });
+          g.raw = m;
+        }
+        function newGame(row) {
+          var g = fromRow(row);
+          g.rating = null;
+          g.fav = false;
+          g.chk = false;
+          g.played = null;
+          g.raw = Object.assign({}, row);
+          return g;
+        }
         function applyOverrides() {
           Object.keys(pending).forEach(function (k) {
             var g = find(k),
-              o = pending[k];
+              o = pending[k],
+              fresh = false;
             if (!g) {
-              delete pending[k];
-              return;
+              if (o.isNew && o.row) {
+                g = newGame(o.row);
+                games.push(g);
+                fresh = true;
+              } else {
+                delete pending[k];
+                return;
+              }
+            } else delete o.isNew;
+            if (o.row && !fresh) {
+              Object.keys(o.row).forEach(function (c) {
+                if (
+                  String(g.raw && g.raw[c] != null ? g.raw[c] : "") ===
+                  String(o.row[c])
+                )
+                  delete o.row[c];
+              });
+              if (Object.keys(o.row).length) applyRow(g, o.row);
+              else delete o.row;
             }
             ["chk", "rating", "fav"].forEach(function (f) {
               if (f in o && o[f] === g[f]) delete o[f];
@@ -1109,8 +1327,8 @@
               delete pending[k];
               return;
             }
-            Object.keys(o).forEach(function (f) {
-              g[f] = o[f];
+            ["chk", "rating", "fav"].forEach(function (f) {
+              if (f in o) g[f] = o[f];
             });
           });
           checked = {};
@@ -1155,23 +1373,48 @@
               if (re.test(H[i].toLowerCase().trim())) return H[i];
             return null;
           }
-          [
-            ["Checked", /^(checked|done)/],
+          var want = [
+            ["Name", /^(name|game|title)/],
+            ["Players", /player/],
+            ["Type", /^(type|format|kind|category)/],
+            ["Time", /^(play ?)?(time|minutes|duration|length)/],
+            ["Style", /style|genre|vibe|tag|feel/],
+            ["Mode", /^(mode|coop|co-op)/],
+            ["Difficulty", /^(difficulty|complexity|weight)/],
+            ["Age", /^(min\w* )?ages?/],
+            ["Setup", /^setup/],
             ["Rating", /^(rating|stars?|score)/],
             ["Favorite", /^fav/],
-          ].forEach(function (d) {
+            ["Checked", /^(checked|done)/],
+          ];
+          var C = {};
+          want.forEach(function (d) {
             if (!col(d[1])) H.push(d[0]);
+            C[d[0]] = col(d[1]);
           });
-          var nc = col(/^(name|game|title)/),
-            cc = col(/^(checked|done)/),
-            rc = col(/^(rating|stars?|score)/),
-            fc = col(/^fav/);
+          var by = {};
           s.rows.forEach(function (r) {
-            var o = pending[key(String(r[nc]))];
-            if (!o) return;
-            if ("chk" in o) r[cc] = o.chk ? "yes" : "";
-            if ("rating" in o) r[rc] = o.rating == null ? "" : o.rating;
-            if ("fav" in o) r[fc] = o.fav ? "yes" : "";
+            by[key(String(r[C.Name]))] = r;
+          });
+          Object.keys(pending).forEach(function (k) {
+            var o = pending[k],
+              r = by[k];
+            if (!r) {
+              if (!(o.isNew && o.row)) return;
+              r = {};
+              H.forEach(function (h) {
+                r[h] = "";
+              });
+              s.rows.push(r);
+              by[k] = r;
+            }
+            if (o.row)
+              Object.keys(o.row).forEach(function (c) {
+                r[C[c]] = o.row[c];
+              });
+            if ("chk" in o) r[C.Checked] = o.chk ? "yes" : "";
+            if ("rating" in o) r[C.Rating] = o.rating == null ? "" : o.rating;
+            if ("fav" in o) r[C.Favorite] = o.fav ? "yes" : "";
           });
           return toCSV(H, s.rows);
         }
@@ -1259,6 +1502,7 @@
         function fromRow(r) {
           var k = {},
             o = {};
+          o.raw = r;
           Object.keys(r).forEach(function (h) {
             k[h.toLowerCase().trim()] = r[h];
           });
@@ -1712,7 +1956,10 @@
           setPop(false);
         };
         document.addEventListener("keydown", function (e) {
-          if (e.key === "Escape") setPop(false);
+          if (e.key === "Escape") {
+            setPop(false);
+            closeSheet();
+          }
         });
         ["gh-repo", "gh-token"].forEach(function (i) {
           $(i).addEventListener("input", setCfg);
@@ -1731,6 +1978,150 @@
         var c0 = cfg();
         $("gh-repo").value = c0.repo || "";
         $("gh-token").value = c0.token || "";
+        function fillPick(sel) {
+          var l = games.slice().sort(function (a, b) {
+            return a.name.localeCompare(b.name);
+          });
+          $("e-pick").innerHTML =
+            '<option value="">New game</option>' +
+            l
+              .map(function (g) {
+                return (
+                  '<option value="' +
+                  esc(key(g.name)) +
+                  '">' +
+                  esc(g.name) +
+                  "</option>"
+                );
+              })
+              .join("");
+          $("e-pick").value = sel;
+        }
+        var eStyles = {};
+        function renderEStyles() {
+          var all = BASE.slice();
+          Object.keys(eStyles).forEach(function (x) {
+            if (all.indexOf(x) < 0) all.push(x);
+          });
+          $("e-styles").innerHTML = all
+            .map(function (x) {
+              return (
+                '<button type="button" class="chip" data-es="' +
+                esc(x) +
+                '" aria-pressed="' +
+                !!eStyles[x] +
+                '">' +
+                esc(x) +
+                "</button>"
+              );
+            })
+            .join("");
+        }
+        function loadForm(k) {
+          var g = k ? find(k) : null,
+            p = (g && g.players) || [],
+            t = (g && g.time) || [];
+          $("e-name").value = g ? g.name : "";
+          $("e-name").disabled = !!g;
+          $("e-pmin").value = p[0] || "";
+          $("e-pmax").value =
+            p.length && p[1] !== p[0] && p[1] < 99 ? p[1] : "";
+          $("e-tmin").value = t[0] || "";
+          $("e-tmax").value = t.length && t[1] !== t[0] ? t[1] : "";
+          $("e-type").value = g ? g.format : "board";
+          if (!$("e-type").value) $("e-type").value = "board";
+          $("e-mode").value =
+            g && g.mode
+              ? { coop: "Co-op", teams: "Teams", ffa: "FFA" }[g.mode]
+              : "";
+          $("e-diff").value = (g && g.diff) || "";
+          if ($("e-diff").value !== ((g && g.diff) || ""))
+            $("e-diff").value = "";
+          $("e-age").value = (g && g.age) || "";
+          $("e-setup").value = (g && g.setup) || "";
+          eStyles = {};
+          (g ? g.styles : []).forEach(function (x) {
+            eStyles[x] = 1;
+          });
+          renderEStyles();
+          $("e-msg").textContent = "";
+        }
+        function openSheet() {
+          fillPick("");
+          loadForm("");
+          $("scrim").hidden = false;
+          $("sheet").hidden = false;
+        }
+        function closeSheet() {
+          $("scrim").hidden = true;
+          $("sheet").hidden = true;
+          $("e-msg").textContent = "";
+        }
+        function rg(a, b) {
+          a = String(a).trim();
+          b = String(b).trim();
+          return !a ? "" : !b || b === a ? a : a + " to " + b;
+        }
+        function saveGame() {
+          var k = $("e-pick").value,
+            name = $("e-name").value.trim(),
+            nk = key(name),
+            m = $("e-msg");
+          m.style.color = "#c0392b";
+          if (!name) {
+            m.textContent = "Enter a name for the game.";
+            return;
+          }
+          if (!k && find(nk)) {
+            m.textContent =
+              "That game is already on the shelf. Pick it from the Game list to edit it.";
+            return;
+          }
+          var row = {
+            Players: rg($("e-pmin").value, $("e-pmax").value),
+            Type: $("e-type").value,
+            Time: rg($("e-tmin").value, $("e-tmax").value),
+            Style: Object.keys(eStyles)
+              .filter(function (x) {
+                return eStyles[x];
+              })
+              .join(", "),
+            Mode: $("e-mode").value,
+            Difficulty: $("e-diff").value,
+            Age: $("e-age").value.trim(),
+            Setup: $("e-setup").value.trim(),
+          };
+          if (k) {
+            applyRow(find(k), row);
+            (pending[k] = pending[k] || {}).row = row;
+          } else {
+            row.Name = name;
+            games.push(newGame(row));
+            pending[nk] = { isNew: true, row: row };
+          }
+          m.style.color = "";
+          savePending();
+          closeSheet();
+          render();
+        }
+        $("editbtn").onclick = openSheet;
+        $("sheetx").onclick = closeSheet;
+        $("sheetc").onclick = closeSheet;
+        $("scrim").onclick = closeSheet;
+        $("e-pick").addEventListener("change", function (e) {
+          loadForm(e.target.value);
+        });
+        $("e-styles").addEventListener("click", function (e) {
+          var x = e.target.getAttribute("data-es");
+          if (x) {
+            eStyles[x] = !eStyles[x];
+            renderEStyles();
+          }
+        });
+        $("editform").addEventListener("submit", function (e) {
+          e.preventDefault();
+          saveGame();
+        });
         loadPending();
         render();
         showPick(null);
