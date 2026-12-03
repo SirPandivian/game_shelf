@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Game Shelf</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#eef2ef;--surface:#fff;--ink:#17222a;--muted:#5b6b73;--line:#d3dcd8;--felt:#1f4d4a;--felt-ink:#f3f7f5;--accent:#f2c230;--accent-ink:#241a00;--chip:#e3ebe8;--ok:#2f7d4f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10181a;--surface:#182326;--ink:#e8efec;--muted:#93a6a8;--line:#2b3b3e;--felt:#245c58;--felt-ink:#f3f7f5;--chip:#223235;--ok:#6cc58d}}
+:root[data-theme="dark"]{--bg:#10181a;--surface:#182326;--ink:#e8efec;--muted:#93a6a8;--line:#2b3b3e;--felt:#245c58;--felt-ink:#f3f7f5;--chip:#223235;--ok:#6cc58d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px 48px}
+header{background:var(--felt);color:var(--felt-ink);margin:0 -16px 20px;padding:28px 16px 22px}
+header .in{max-width:880px;margin:0 auto;display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+h1{font:800 clamp(2rem,6vw,3rem)/1 "Bricolage Grotesque",system-ui,sans-serif;margin:0;letter-spacing:-.02em}
+.count{font-size:.95rem;opacity:.9}
+.bar{height:6px;background:rgba(255,255,255,.2);border-radius:3px;margin-top:6px;overflow:hidden;width:180px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tabs button{flex:1;font:700 1rem "Bricolage Grotesque",sans-serif;padding:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted);font-weight:500}
+input[type=number],select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%}
+.styles{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.styles span{font-size:.85rem;color:var(--muted);font-weight:500;margin-right:4px}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 14px;font:500 .9rem "DM Sans",sans-serif;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.row2{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}
+.row2 label{display:flex;gap:8px;align-items:center;cursor:pointer}
+button.link{background:none;border:0;color:var(--ink);text-decoration:underline;cursor:pointer;font:inherit}
+ul{list-style:none;margin:0;padding:0}
+li.g{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px}
+li.g input{width:22px;height:22px;margin-top:2px;accent-color:var(--ok);flex:none;cursor:pointer}
+li.g.done .n{text-decoration:line-through;color:var(--muted)}
+.n{font:700 1.1rem "Bricolage Grotesque",sans-serif}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.pill{font-size:.8rem;background:var(--chip);border-radius:6px;padding:2px 8px;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:32px 12px}
+.pick{background:var(--accent);color:var(--accent-ink);border-radius:16px;padding:28px 20px;text-align:center;min-height:200px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px}
+.pick .big{font:800 clamp(1.8rem,7vw,3rem)/1.1 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em;word-break:break-word}
+.pick .pill{background:rgba(0,0,0,.12);color:var(--accent-ink)}
+.pick.rolling .big{opacity:.6}
+.btn{font:700 1rem "Bricolage Grotesque",sans-serif;border:0;border-radius:10px;padding:13px 22px;cursor:pointer;background:var(--ink);color:var(--bg)}
+.btn.alt{background:transparent;color:inherit;border:2px solid currentColor}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+details summary{cursor:pointer;font-weight:700}
+details p{color:var(--muted);font-size:.9rem;margin:8px 0}
+code{background:var(--chip);padding:1px 5px;border-radius:4px;font-size:.85em}
+textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:.85rem;margin:8px 0}
+.imp{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.msg{font-size:.9rem;margin-top:8px;color:var(--ok)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="in"><h1>Game Shelf</h1><div><div class="count" id="count"></div><div class="bar"><i id="barfill"></i></div></div></div></header>
+
+<div class="tabs" role="tablist">
+<button role="tab" id="t-list" aria-selected="true">Checklist</button>
+<button role="tab" id="t-rand" aria-selected="false">Random pick</button>
+</div>
+
+<div class="panel">
+<div class="filters">
+<label class="f">Players at the table<input type="number" id="f-players" min="1" max="20" placeholder="Any"></label>
+<label class="f">Card or board<select id="f-format"><option value="all">Both</option><option value="card">Card games</option><option value="board">Board games</option></select></label>
+<label class="f">Time available<select id="f-time"><option value="any">Any length</option><option value="15">Up to 15 min</option><option value="30">Up to 30 min</option><option value="60">Up to 1 hour</option><option value="90">Up to 1.5 hours</option><option value="120">Up to 2 hours</option></select></label>
+<div class="styles" id="styles"></div>
+</div>
+<div class="row2"><label><input type="checkbox" id="f-hide"> Hide checked games</label><button class="link" id="clear">Clear filters</button></div>
+</div>
+
+<section id="v-list"><ul id="list"></ul></section>
+
+<section id="v-rand" hidden>
+<div class="pick" id="pick" aria-live="polite"></div>
+<div class="actions" style="margin-bottom:16px"><button class="btn" id="roll">Pick a random game</button></div>
+<p class="empty" id="poolinfo" style="padding:0"></p>
+</section>
+
+<div class="panel" style="margin-top:24px">
+<details>
+<summary>Add or replace your games</summary>
+<p>Upload a spreadsheet (<code>.xlsx</code> or <code>.csv</code>) with a header row. Columns it understands: <code>Name</code>, <code>Players</code> (like 2-4), <code>Type</code> (card or board), <code>Time</code> (minutes, like 30 or 45-60), and <code>Style</code> (fast-paced, strategy, risk, luck; separate several with commas). Your checkmarks are kept for games with the same name.</p>
+<div class="imp"><input type="file" id="file" accept=".xlsx,.xls,.csv,.tsv"><button class="btn alt" id="sample" style="padding:9px 14px">Load sample games</button></div>
+<p>Or copy the cells from your spreadsheet (header row included) and paste them here:</p>
+<textarea id="paste" placeholder="Name&#9;Players&#9;Type&#9;Time&#9;Style"></textarea>
+<button class="btn" id="usepaste" style="padding:9px 14px">Use pasted games</button>
+<div class="msg" id="msg" role="status"></div>
+<p><button class="link" id="uncheck">Uncheck every game</button></p>
+</details>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+(function(){
+var KEY='game-shelf-v1', BASE=['fast-paced','strategy','risk','luck'];
+var SAMPLE=[
+['Uno','2-10','card','20','fast-paced, luck'],['Catan','3-4','board','90','strategy, luck'],['Risk','2-6','board','120','risk, strategy'],
+['Exploding Kittens','2-5','card','15','fast-paced, luck'],['Ticket to Ride','2-5','board','60','strategy'],['Skip-Bo','2-6','card','30','fast-paced'],
+['Carcassonne','2-5','board','45','strategy'],['Sushi Go!','2-5','card','15','fast-paced, strategy'],['Monopoly','2-8','board','120','risk, luck'],
+['Codenames','4-8','board','20','fast-paced, strategy'],['Poker','2-9','card','60','risk, luck'],['Pandemic','2-4','board','60','strategy']];
+var games=[], checked={}, tab='list', F={players:'',format:'all',time:'any',styles:{},hide:false};
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function key(n){return n.toLowerCase().trim()}
+
+/* storage */
+function save(){try{localStorage.setItem(KEY,JSON.stringify({games:games,checked:checked}))}catch(e){}}
+function load(){try{var d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.games&&d.games.length){games=d.games;checked=d.checked||{};return}}catch(e){}
+games=SAMPLE.map(function(r){return fromRow({Name:r[0],Players:r[1],Type:r[2],Time:r[3],Style:r[4]})})}
+
+/* parsing */
+function range(s,hours){s=String(s==null?'':s).replace(/[\u2013\u2014]/g,'-');var mul=(hours&&/h(ou)?r/i.test(s)&&!/min/i.test(s))?60:1,m;
+if(m=s.match(/(\d+(?:\.\d+)?)\s*(?:-|to)\s*(\d+(?:\.\d+)?)/))return[+m[1]*mul,+m[2]*mul];
+if(m=s.match(/(\d+)\s*\+/))return[+m[1]*mul,99];
+if(m=s.match(/\d+(?:\.\d+)?/))return[+m[0]*mul,+m[0]*mul];return null}
+function normStyle(t){t=t.toLowerCase().trim();if(!t)return'';
+if(/fast|quick|speed/.test(t))return'fast-paced';if(/strat/.test(t))return'strategy';if(/risk|gambl|bluff/.test(t))return'risk';if(/luck|chance|dice|random/.test(t))return'luck';return t}
+function fromRow(r){var k={},o={};Object.keys(r).forEach(function(h){k[h.toLowerCase().trim()]=r[h]});
+function pick(re){for(var h in k)if(re.test(h))return k[h];return''}
+o.name=String(pick(/^(name|game|title)/)).trim();
+o.players=range(pick(/player/));
+var f=String(pick(/^(type|format|kind|category)/)).toLowerCase();o.format=/card/.test(f)?'card':/board/.test(f)?'board':(f.trim()||'board');
+o.time=range(pick(/time|min|duration|length/),true);
+var seen={};o.styles=String(pick(/style|genre|vibe|tag|feel/)).split(/[,;\/|]/).map(normStyle).filter(function(x){if(!x||seen[x])return false;seen[x]=1;return true});
+return o}
+function setGames(rows){var g=rows.map(fromRow).filter(function(x){return x.name});
+if(!g.length){say('No games found. Check that the first row has headers like Name, Players, Type, Time, Style.',true);return}
+games=g;save();render();say('Loaded '+g.length+' games.')}
+function say(t,bad){var m=$('msg');m.textContent=t;m.style.color=bad?'#c0392b':''}
+
+/* filtering */
+function match(g){var n=+F.players;
+if(n&&g.players&&!(g.players[0]<=n&&n<=g.players[1]))return false;
+if(F.format!=='all'&&g.format!==F.format)return false;
+if(F.time!=='any'&&g.time&&g.time[0]>+F.time)return false;
+var sel=Object.keys(F.styles).filter(function(s){return F.styles[s]});
+if(sel.length&&!sel.some(function(s){return g.styles.indexOf(s)>-1}))return false;
+if(F.hide&&checked[key(g.name)])return false;return true}
+function filtered(){return games.filter(match)}
+function meta(g){var p=[];
+if(g.players)p.push(g.players[0]===g.players[1]?g.players[0]+' players':g.players[0]+(g.players[1]>=99?'+':'\u2013'+g.players[1])+' players');
+p.push(g.format);
+if(g.time)p.push(g.time[0]===g.time[1]?g.time[0]+' min':g.time[0]+'\u2013'+g.time[1]+' min');
+return p.concat(g.styles)}
+function pills(g){return meta(g).map(function(x){return'<span class="pill">'+esc(x)+'</span>'}).join('')}
+
+/* render */
+function renderStyles(){var all=BASE.slice();games.forEach(function(g){g.styles.forEach(function(s){if(all.indexOf(s)<0)all.push(s)})});
+$('styles').innerHTML='<span>Style</span>'+all.map(function(s){return'<button class="chip" data-s="'+esc(s)+'" aria-pressed="'+!!F.styles[s]+'">'+esc(s)+'</button>'}).join('')}
+function render(){
+var done=games.filter(function(g){return checked[key(g.name)]}).length;
+$('count').textContent=done+' of '+games.length+' checked';
+$('barfill').style.width=(games.length?done/games.length*100:0)+'%';
+renderStyles();
+var l=filtered();
+$('list').innerHTML=l.length?l.map(function(g){var c=!!checked[key(g.name)],id='c'+games.indexOf(g);
+return'<li class="g'+(c?' done':'')+'"><input type="checkbox" id="'+id+'" data-k="'+esc(key(g.name))+'"'+(c?' checked':'')+' aria-label="Check off '+esc(g.name)+'"><div><label for="'+id+'" class="n">'+esc(g.name)+'</label><div class="meta">'+pills(g)+'</div></div></li>'}).join(''):'<li class="empty">'+(games.length?'No games match these filters. Try clearing one.':'No games yet. Add your spreadsheet below.')+'</li>';
+$('poolinfo').textContent=l.length+' game'+(l.length===1?'':'s')+' in the pool';
+}
+
+/* random */
+var current=null,timer=null;
+function showPick(g,rolling){var p=$('pick');p.className='pick'+(rolling?' rolling':'');
+if(!g){p.innerHTML='<div class="big">Ready when you are</div><div>Set any filters above, then pick.</div>';return}
+p.innerHTML='<div class="big">'+esc(g.name)+'</div><div class="meta" style="justify-content:center">'+pills(g)+'</div>'+(rolling?'':'<div class="actions"><button class="btn" data-act="check">Check it off</button></div>')}
+function roll(){var pool=filtered();clearInterval(timer);
+if(!pool.length){current=null;var p=$('pick');p.className='pick';p.innerHTML='<div class="big">Nothing fits</div><div>No games match these filters. Loosen one and try again.</div>';return}
+var final=pool[Math.floor(Math.random()*pool.length)];current=final;
+if(pool.length===1||window.matchMedia('(prefers-reduced-motion:reduce)').matches){showPick(final);return}
+var i=0;timer=setInterval(function(){i++;if(i>=12){clearInterval(timer);showPick(final)}else showPick(pool[Math.floor(Math.random()*pool.length)],true)},70)}
+
+/* events */
+function setTab(t){tab=t;$('t-list').setAttribute('aria-selected',t==='list');$('t-rand').setAttribute('aria-selected',t==='rand');$('v-list').hidden=t!=='list';$('v-rand').hidden=t!=='rand'}
+$('t-list').onclick=function(){setTab('list')};$('t-rand').onclick=function(){setTab('rand')};
+$('f-players').oninput=function(e){F.players=e.target.value;render()};
+$('f-format').onchange=function(e){F.format=e.target.value;render()};
+$('f-time').onchange=function(e){F.time=e.target.value;render()};
+$('f-hide').onchange=function(e){F.hide=e.target.checked;render()};
+$('styles').onclick=function(e){var s=e.target.getAttribute&&e.target.getAttribute('data-s');if(s){F.styles[s]=!F.styles[s];render()}};
+$('clear').onclick=function(){F={players:'',format:'all',time:'any',styles:{},hide:false};$('f-players').value='';$('f-format').value='all';$('f-time').value='any';$('f-hide').checked=false;render()};
+$('list').onchange=function(e){var k=e.target.getAttribute('data-k');if(k!==null){if(e.target.checked)checked[k]=1;else delete checked[k];save();render()}};
+$('roll').onclick=roll;
+$('pick').onclick=function(e){if(e.target.getAttribute('data-act')==='check'&&current){checked[key(current.name)]=1;save();render();e.target.textContent='Checked off';e.target.disabled=true}};
+$('uncheck').onclick=function(){checked={};save();render();say('All games unchecked.')};
+$('sample').onclick=function(){games=SAMPLE.map(function(r){return fromRow({Name:r[0],Players:r[1],Type:r[2],Time:r[3],Style:r[4]})});save();render();say('Sample games loaded.')};
+$('usepaste').onclick=function(){var t=$('paste').value.trim();if(!t){say('Paste your rows first.',true);return}
+try{var wb=XLSX.read(t,{type:'string',FS:t.indexOf('\t')>-1?'\t':','});setGames(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''}))}catch(err){say('Could not read the pasted text.',true)}};
+$('file').onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();
+r.onload=function(){try{var wb=XLSX.read(r.result,{type:'array'});setGames(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''}))}catch(err){say('Could not read that file. Try saving it as .xlsx or .csv.',true)}};
+r.readAsArrayBuffer(f)};
+
+load();render();showPick(null);
+})();
+</script>
+</body>
+</html>
