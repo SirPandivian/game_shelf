@@ -729,7 +729,7 @@
       </div>
       <p>
         Ratings, favorites and checkmarks save on this device right away. “Send
-        changes” puts them in a pull request for you to merge later.
+        changes” saves them straight to games.csv in your repository.
       </p>
       <form id="syncform" action="#" method="post">
         <label
@@ -749,14 +749,6 @@
             name="password"
             placeholder="Fine-grained token"
             autocomplete="current-password"
-        /></label>
-        <label
-          >CSV file in the repo<input
-            type="text"
-            id="gh-path"
-            placeholder="games.csv"
-            autocapitalize="none"
-            autocomplete="off"
         /></label>
         <div class="msg" id="msg" role="status"></div>
         <div class="btns">
@@ -1037,7 +1029,6 @@
           var c = {
             repo: $("gh-repo").value.trim(),
             token: $("gh-token").value.trim(),
-            path: $("gh-path").value.trim() || "games.csv",
           };
           try {
             localStorage.setItem("gs-gh", JSON.stringify(c));
@@ -1143,9 +1134,7 @@
         }
         async function loadGames() {
           try {
-            var r = await fetch(
-              (cfg().path || "games.csv") + "?t=" + Date.now(),
-            );
+            var r = await fetch("games.csv?t=" + Date.now());
             if (!r.ok) throw 0;
             games = parseSheet(await r.text())
               .rows.map(fromRow)
@@ -1218,33 +1207,10 @@
           }
           var btn = $("send");
           btn.disabled = true;
-          var B = "app-updates";
           try {
-            say("Checking the repository...");
-            var repo = await gh(""),
-              base = repo.default_branch;
-            var prs = await gh(
-              "/pulls?state=open&head=" +
-                encodeURIComponent(c.repo.split("/")[0] + ":" + B),
-            );
-            var ex = null;
-            try {
-              ex = await gh("/git/ref/heads/" + B);
-            } catch (e) {}
-            if (ex && !prs.length) {
-              await gh("/git/refs/heads/" + B, "DELETE");
-              ex = null;
-            }
-            if (!ex) {
-              var b = await gh("/git/ref/heads/" + base);
-              await gh("/git/refs", "POST", {
-                ref: "refs/heads/" + B,
-                sha: b.object.sha,
-              });
-            }
             say("Saving your changes...");
-            var path = c.path || "games.csv";
-            var f = await gh("/contents/" + path + "?ref=" + B);
+            var path = "games.csv";
+            var f = await gh("/contents/" + path);
             var text = decodeURIComponent(
               escape(atob(f.content.replace(/\n/g, ""))),
             );
@@ -1252,23 +1218,10 @@
               message: "Update games from Game Shelf",
               content: btoa(unescape(encodeURIComponent(mergeCSV(text)))),
               sha: f.sha,
-              branch: B,
             });
-            var url = prs.length
-              ? prs[0].html_url
-              : (
-                  await gh("/pulls", "POST", {
-                    title: "Game Shelf updates",
-                    head: B,
-                    base: base,
-                    body: "Ratings, favorites and checkmarks from the app.",
-                  })
-                ).html_url;
-            $("msg").style.color = "";
-            $("msg").innerHTML =
-              'Sent. <a href="' +
-              esc(url) +
-              '" target="_blank" rel="noopener">Open the pull request</a>';
+            say(
+              "Saved to your repository. The live site updates in a minute or two.",
+            );
           } catch (e) {
             say("Could not send: " + e.message, true);
           }
@@ -1761,7 +1714,7 @@
         document.addEventListener("keydown", function (e) {
           if (e.key === "Escape") setPop(false);
         });
-        ["gh-repo", "gh-token", "gh-path"].forEach(function (i) {
+        ["gh-repo", "gh-token"].forEach(function (i) {
           $(i).addEventListener("input", setCfg);
         });
         $("syncform").addEventListener("submit", function (e) {
@@ -1778,7 +1731,6 @@
         var c0 = cfg();
         $("gh-repo").value = c0.repo || "";
         $("gh-token").value = c0.token || "";
-        $("gh-path").value = c0.path || "games.csv";
         loadPending();
         render();
         showPick(null);
